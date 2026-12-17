@@ -1,0 +1,77 @@
+Script started on Thu Dec 17 16:05:53 2026
+[1m[7m%[27m[1m[0m                                                                                                                                                                       [0m[27m[24m[Jabzal@192 Fibonacci % [K[?2004h>....                                                                                                                                            
+[7m  internal/handler/http/admin \[27m[K
+[7m  cmd/api/main.go[27m[K
+[K
+[7mecho "===== BUILD ====="[27m[K
+[7mgo build ./...[27m[K
+[K
+[7mecho "===== ADMIN DASHBOARD MODULE COMPLETE ====="[27m[K
+[7mSCRIPT[27m[K
+[K
+[7mbash /tmp/fibonacci_admin_dashboard.sh[27m[K
+[K[10A[27m [27m [27mi[27mn[27mt[27me[27mr[27mn[27ma[27ml[27m/[27mh[27ma[27mn[27md[27ml[27me[27mr[27m/[27mh[27mt[27mt[27mp[27m/[27ma[27md[27mm[27mi[27mn[27m [27m\[1B[27m [27m [27mc[27mm[27md[27m/[27ma[27mp[27mi[27m/[27mm[27ma[27mi[27mn[27m.[27mg[27mo[2B[27me[27mc[27mh[27mo[27m [27m"[27m=[27m=[27m=[27m=[27m=[27m [27mB[27mU[27mI[27mL[27mD[27m [27m=[27m=[27m=[27m=[27m=[27m"[1B[27mg[27mo[27m [27mb[27mu[27mi[27ml[27md[27m [27m.[27m/[27m.[27m.[27m.[2B[27me[27mc[27mh[27mo[27m [27m"[27m=[27m=[27m=[27m=[27m=[27m [27mA[27mD[27mM[27mI[27mN[27m [27mD[27mA[27mS[27mH[27mB[27mO[27mA[27mR[27mD[27m [27mM[27mO[27mD[27mU[27mL[27mE[27m [27mC[27mO[27mM[27mP[27mL[27mE[27mT[27mE[27m [27m=[27m=[27m=[27m=[27m=[27m"[1B[27mS[27mC[27mR[27mI[27mP[27mT[2B[27mb[27ma[27ms[27mh[27m [27m/[27mt[27mm[27mp[27m/[27mf[27mi[27mb[27mo[27mn[27ma[27mc[27mc[27mi[27m_[27ma[27md[27mm[27mi[27mn[27m_[27md[27ma[27ms[27mh[27mb[27mo[27ma[27mr[27md[27m.[27ms[27mh[1B[K[?2004l
+===== BUILD =====
+# github.com/abzalsag/fibonacci/internal/handler/http/activity
+internal/handler/http/activity/routes.go:6:2: "github.com/abzalsag/fibonacci/internal/handler/http/middleware" imported and not used
+[1m[7m%[27m[1m[0m                                                                                                                                                                       [0m[27m[24m[Jabzal@192 Fibonacci % [K[?2004h>....                                                                                                                                            
+[7m  internal/handler/http/deals \[27m[K
+[7m  cmd/api/main.go[27m[K
+[K
+[7mecho "===== BUILD ====="[27m[K
+[7mgo build ./...[27m[K
+[K
+[7mecho "===== BEST DEALS MODULE COMPLETE ====="[27m[K
+[7mSCRIPT[27m[K
+[K
+[7mbash /tmp/fibonacci_deals.sh[27m[K
+[K[10A[27m [27m [27mi[27mn[27mt[27me[27mr[27mn[27ma[27ml[27m/[27mh[27ma[27mn[27md[27ml[27me[27mr[27m/[27mh[27mt[27mt[27mp[27m/[27md[27me[27ma[27ml[27ms[27m [27m\[1B[27m [27m [27mc[27mm[27md[27m/[27ma[27mp[27mi[27m/[27mm[27ma[27mi[27mn[27m.[27mg[27mo[2B[27me[27mc[27mh[27mo[27m [27m"[27m=[27m=[27m=[27m=[27m=[27m [27mB[27mU[27mI[27mL[27mD[27m [27m=[27m=[27m=[27m=[27m=[27m"[1B[27mg[27mo[27m [27mb[27mu[27mi[27ml[27md[27m [27m.[27m/[27m.[27m.[27m.[2B[27me[27mc[27mh[27mo[27m [27m"[27m=[27m=[27m=[27m=[27m=[27m [27mB[27mE[27mS[27mT[27m [27mD[27mE[27mA[27mL[27mS[27m [27mM[27mO[27mD[27mU[27mL[27mE[27m [27mC[27mO[27mM[27mP[27mL[27mE[27mT[27mE[27m [27m=[27m=[27m=[27m=[27m=[27m"[1B[27mS[27mC[27mR[27mI[27mP[27mT[2B[27mb[27ma[27ms[27mh[27m [27m/[27mt[27mm[27mp[27m/[27mf[27mi[27mb[27mo[27mn[27ma[27mc[27mc[27mi[27m_[27md[27me[27ma[27ml[27ms[27m.[27ms[27mh[1B[K[?2004l
+===== BUILD =====
+# github.com/abzalsag/fibonacci/internal/handler/http/activity
+internal/handler/http/activity/routes.go:6:2: "github.com/abzalsag/fibonacci/internal/handler/http/middleware" imported and not used
+[1m[7m%[27m[1m[0m                                                                                                                                                                       [0m[27m[24m[Jabzal@192 Fibonacci % [K[?2004h>....                                                                                                                                            
+[7m  internal/handler/http/reviews \[27m[K
+[7m  cmd/api/main.go[27m[K
+[K
+[7mecho "===== BUILD ====="[27m[K
+[7mgo build ./...[27m[K
+[K
+[7mecho "===== PRODUCT REVIEWS MODULE COMPLETE ====="[27m[K
+[7mSCRIPT[27m[K
+[K
+[7mbash /tmp/fibonacci_reviews.sh[27m[K
+[K[10A[27m [27m [27mi[27mn[27mt[27me[27mr[27mn[27ma[27ml[27m/[27mh[27ma[27mn[27md[27ml[27me[27mr[27m/[27mh[27mt[27mt[27mp[27m/[27mr[27me[27mv[27mi[27me[27mw[27ms[27m [27m\[1B[27m [27m [27mc[27mm[27md[27m/[27ma[27mp[27mi[27m/[27mm[27ma[27mi[27mn[27m.[27mg[27mo[2B[27me[27mc[27mh[27mo[27m [27m"[27m=[27m=[27m=[27m=[27m=[27m [27mB[27mU[27mI[27mL[27mD[27m [27m=[27m=[27m=[27m=[27m=[27m"[1B[27mg[27mo[27m [27mb[27mu[27mi[27ml[27md[27m [27m.[27m/[27m.[27m.[27m.[2B[27me[27mc[27mh[27mo[27m [27m"[27m=[27m=[27m=[27m=[27m=[27m [27mP[27mR[27mO[27mD[27mU[27mC[27mT[27m [27mR[27mE[27mV[27mI[27mE[27mW[27mS[27m [27mM[27mO[27mD[27mU[27mL[27mE[27m [27mC[27mO[27mM[27mP[27mL[27mE[27mT[27mE[27m [27m=[27m=[27m=[27m=[27m=[27m"[1B[27mS[27mC[27mR[27mI[27mP[27mT[2B[27mb[27ma[27ms[27mh[27m [27m/[27mt[27mm[27mp[27m/[27mf[27mi[27mb[27mo[27mn[27ma[27mc[27mc[27mi[27m_[27mr[27me[27mv[27mi[27me[27mw[27ms[27m.[27ms[27mh[1B[K[?2004l
+===== BUILD =====
+# github.com/abzalsag/fibonacci/internal/handler/http/activity
+internal/handler/http/activity/routes.go:6:2: "github.com/abzalsag/fibonacci/internal/handler/http/middleware" imported and not used
+[1m[7m%[27m[1m[0m                                                                                                                                                                       [0m[27m[24m[Jabzal@192 Fibonacci % [K[?2004h>....                                                                                                                                            
+[7m  internal/handler/http/qa \[27m[K
+[7m  cmd/api/main.go[27m[K
+[K
+[7mecho "===== BUILD ====="[27m[K
+[7mgo build ./...[27m[K
+[K
+[7mecho "===== PRODUCT Q&A MODULE COMPLETE ====="[27m[K
+[7mSCRIPT[27m[K
+[K
+[7mbash /tmp/fibonacci_qa.sh[27m[K
+[K[10A[27m [27m [27mi[27mn[27mt[27me[27mr[27mn[27ma[27ml[27m/[27mh[27ma[27mn[27md[27ml[27me[27mr[27m/[27mh[27mt[27mt[27mp[27m/[27mq[27ma[27m [27m\[1B[27m [27m [27mc[27mm[27md[27m/[27ma[27mp[27mi[27m/[27mm[27ma[27mi[27mn[27m.[27mg[27mo[2B[27me[27mc[27mh[27mo[27m [27m"[27m=[27m=[27m=[27m=[27m=[27m [27mB[27mU[27mI[27mL[27mD[27m [27m=[27m=[27m=[27m=[27m=[27m"[1B[27mg[27mo[27m [27mb[27mu[27mi[27ml[27md[27m [27m.[27m/[27m.[27m.[27m.[2B[27me[27mc[27mh[27mo[27m [27m"[27m=[27m=[27m=[27m=[27m=[27m [27mP[27mR[27mO[27mD[27mU[27mC[27mT[27m [27mQ[27m&[27mA[27m [27mM[27mO[27mD[27mU[27mL[27mE[27m [27mC[27mO[27mM[27mP[27mL[27mE[27mT[27mE[27m [27m=[27m=[27m=[27m=[27m=[27m"[1B[27mS[27mC[27mR[27mI[27mP[27mT[2B[27mb[27ma[27ms[27mh[27m [27m/[27mt[27mm[27mp[27m/[27mf[27mi[27mb[27mo[27mn[27ma[27mc[27mc[27mi[27m_[27mq[27ma[27m.[27ms[27mh[1B[K[?2004l
+===== BUILD =====
+# github.com/abzalsag/fibonacci/internal/handler/http/activity
+internal/handler/http/activity/routes.go:6:2: "github.com/abzalsag/fibonacci/internal/handler/http/middleware" imported and not used
+[1m[7m%[27m[1m[0m                                                                                                                                                                       [0m[27m[24m[Jabzal@192 Fibonacci % [K[?2004h>....                                                                                                                                            
+[7m  internal/handler/http/extras \[27m[K
+[7m  cmd/api/main.go[27m[K
+[K
+[7mecho "===== BUILD ====="[27m[K
+[7mgo build ./...[27m[K
+[K
+[7mecho "===== FOUR MODULES ADDED ====="[27m[K
+[7mSCRIPT[27m[K
+[K
+[7mbash /tmp/fibonacci_multi_modules.sh[27m[K
+[K[10A[27m [27m [27mi[27mn[27mt[27me[27mr[27mn[27ma[27ml[27m/[27mh[27ma[27mn[27md[27ml[27me[27mr[27m/[27mh[27mt[27mt[27mp[27m/[27me[27mx[27mt[27mr[27ma[27ms[27m [27m\[1B[27m [27m [27mc[27mm[27md[27m/[27ma[27mp[27mi[27m/[27mm[27ma[27mi[27mn[27m.[27mg[27mo[2B[27me[27mc[27mh[27mo[27m [27m"[27m=[27m=[27m=[27m=[27m=[27m [27mB[27mU[27mI[27mL[27mD[27m [27m=[27m=[27m=[27m=[27m=[27m"[1B[27mg[27mo[27m [27mb[27mu[27mi[27ml[27md[27m [27m.[27m/[27m.[27m.[27m.[2B[27me[27mc[27mh[27mo[27m [27m"[27m=[27m=[27m=[27m=[27m=[27m [27mF[27mO[27mU[27mR[27m [27mM[27mO[27mD[27mU[27mL[27mE[27mS[27m [27mA[27mD[27mD[27mE[27mD[27m [27m=[27m=[27m=[27m=[27m=[27m"[1B[27mS[27mC[27mR[27mI[27mP[27mT[2B[27mb[27ma[27ms[27mh[27m [27m/[27mt[27mm[27mp[27m/[27mf[27mi[27mb[27mo[27mn[27ma[27mc[27mc[27mi[27m_[27mm[27mu[27ml[27mt[27mi[27m_[27mm[27mo[27md[27mu[27ml[27me[27ms[27m.[27ms[27mh[1B[K[?2004l
+===== BUILD =====
+# github.com/abzalsag/fibonacci/internal/handler/http/activity
+internal/handler/http/activity/routes.go:6:2: "github.com/abzalsag/fibonacci/internal/handler/http/middleware" imported and not used
+[1m[7m%[27m[1m[0m                                                                                                                                                                       [0m[27m[24m[Jabzal@192 Fibonacci % [K[?2004h
