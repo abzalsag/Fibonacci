@@ -187,6 +187,25 @@ func (r *CatalogRepository) GetProductByID(
 	return &item, nil
 }
 
+func (r *CatalogRepository) UpdateProductImage(
+	ctx context.Context,
+	id string,
+	imageURL string,
+) error {
+	tag, err := r.db.Exec(ctx, `
+		UPDATE products
+		SET image_url = $2, updated_at = NOW()
+		WHERE id = $1
+	`, id, imageURL)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return pgx.ErrNoRows
+	}
+	return nil
+}
+
 func (r *CatalogRepository) ListOffersByProduct(
 	ctx context.Context,
 	productID string,

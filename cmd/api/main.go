@@ -33,10 +33,12 @@ import (
 	featureshandler "github.com/abzalsag/fibonacci/internal/handler/http/features"
 	"github.com/abzalsag/fibonacci/internal/handler/http/middleware"
 	notificationshandler "github.com/abzalsag/fibonacci/internal/handler/http/notifications"
+	productimages "github.com/abzalsag/fibonacci/internal/handler/http/productimages"
 	recommendationshandler "github.com/abzalsag/fibonacci/internal/handler/http/recommendations"
 	searchhandler "github.com/abzalsag/fibonacci/internal/handler/http/search"
 	storeanalyticshandler "github.com/abzalsag/fibonacci/internal/handler/http/storeanalytics"
 	"github.com/abzalsag/fibonacci/internal/platform/database"
+	"github.com/abzalsag/fibonacci/internal/platform/objectstorage"
 	redisplatform "github.com/abzalsag/fibonacci/internal/platform/redis"
 	"github.com/abzalsag/fibonacci/internal/repository/postgres"
 	"github.com/abzalsag/fibonacci/internal/service"
@@ -71,12 +73,20 @@ func main() {
 	}
 	defer redisClient.Close()
 
+	minioCtx, minioCancel := context.WithTimeout(context.Background(), 10*time.Second)
+	imageStorage, err := objectstorage.NewMinIO(minioCtx, cfg.MinIO)
+	minioCancel()
+	if err != nil {
+		log.Fatalf("MinIO қатесі: %v", err)
+	}
+
 	userRepository := postgres.NewUserRepository(pool)
 	authService := service.NewAuthService(userRepository, cfg.JWTSecret)
 	authHandler := authhandler.NewHandler(authService, userRepository)
 
 	catalogRepository := postgres.NewCatalogRepository(pool)
-	catalogService := service.NewCatalogService(catalogRepository)
+	catalogCache := redisplatform.NewCache(redisClient)
+	catalogService := service.NewCatalogService(catalogRepository, catalogCache)
 
 	featuresRepository := postgres.NewFeaturesRepository(pool)
 	featuresService := service.NewFeaturesService(featuresRepository)
@@ -95,7 +105,7 @@ func main() {
 	comparisonService := service.NewComparisonService(comparisonRepository)
 	comparisonHandler := comparisonhandler.NewHandler(comparisonService)
 	searchRepository := postgres.NewSearchRepository(pool)
-	searchService := service.NewSearchService(searchRepository)
+	searchService := service.NewSearchService(searchRepository, catalogCache)
 	searchHandler := searchhandler.NewHandler(searchService)
 	activityRepository := postgres.NewActivityRepository(pool)
 	activityService := service.NewActivityService(activityRepository)
@@ -124,6 +134,8 @@ func main() {
 	)
 
 	cataloghandler.RegisterRoutes(mux, catalogService)
+	productImageHandler := productimages.NewHandler(catalogRepository, imageStorage, catalogCache)
+	productimages.RegisterRoutes(mux, productImageHandler, protected)
 	featureshandler.RegisterRoutes(mux, featuresService, protected)
 	notificationshandler.RegisterRoutes(mux, notificationsHandler, protected)
 	recommendationshandler.RegisterRoutes(mux, recommendationsHandler, protected)

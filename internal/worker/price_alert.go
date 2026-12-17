@@ -61,19 +61,11 @@ func (w *PriceAlertWorker) Start(ctx context.Context) error {
 			return fmt.Errorf("fetch Kafka message: %w", err)
 		}
 
-		var event OfferEvent
-		if err := json.Unmarshal(message.Value, &event); err != nil {
-			log.Printf("invalid Kafka event: %v", err)
+		event, decodeErr := decodeOfferEvent(message.Value)
+		if decodeErr != nil {
+			log.Printf("invalid Kafka event: %v", decodeErr)
 			if commitErr := w.reader.CommitMessages(ctx, message); commitErr != nil {
 				return fmt.Errorf("commit invalid message: %w", commitErr)
-			}
-			continue
-		}
-
-		if event.Price <= 0 || event.Product == "" || event.StoreSlug == "" {
-			log.Println("invalid offer event: required fields are missing")
-			if err := w.reader.CommitMessages(ctx, message); err != nil {
-				return err
 			}
 			continue
 		}
@@ -88,38 +80,43 @@ func (w *PriceAlertWorker) Start(ctx context.Context) error {
 	}
 }
 
+func decodeOfferEvent(payload []byte) (OfferEvent, error) {
+	var event OfferEvent
+
+	if err := json.Unmarshal(payload, &event); err != nil {
+		return OfferEvent{}, fmt.Errorf("decode offer event: %w", err)
+	}
+
+	if event.Price <= 0 ||
+		strings.TrimSpace(event.Product) == "" ||
+		strings.TrimSpace(event.StoreSlug) == "" {
+		return OfferEvent{}, fmt.Errorf("required fields are missing or price is invalid")
+	}
+
+	return event, nil
+}
+
 func (w *PriceAlertWorker) process(ctx context.Context, event OfferEvent) error {
 	tag, err := w.db.Exec(ctx, `
-		INSERT INTO price_alert_events (
-			alert_id,
-			product_id,
-			current_price,
-			target_price
-		)
-		SELECT
-			pa.id,
-			p.id,
-			$1,
-			pa.target_price
+		INSERT INTO price_alert_events(alert_id, product_id, current_price, target_price)
+		SELECT pa.id, p.id, $1, pa.target_price
 		FROM products p
 		JOIN stores s ON s.slug = $2
 		JOIN offers o ON o.product_id = p.id AND o.store_id = s.id
 		JOIN price_alerts pa ON pa.product_id = p.id
+		LEFT JOIN user_preferences up ON up.user_id = pa.user_id
 		WHERE lower(p.title) = lower($3)
-		  AND pa.is_active = TRUE
-		  AND $1 <= pa.target_price
-		ON CONFLICT (alert_id, current_price) DO NOTHING
+			AND pa.is_active = TRUE
+			AND $1 <= pa.target_price
+			AND COALESCE(up.price_alert_notifications, TRUE) = TRUE
+		ON CONFLICT(alert_id, current_price) DO NOTHING
 	`, event.Price, event.StoreSlug, event.Product)
 	if err != nil {
 		return err
 	}
 
 	if tag.RowsAffected() > 0 {
-		log.Printf(
-			"price alert triggered: product=%q price=%.2f",
-			event.Product,
-			event.Price,
-		)
+		log.Printf("price alert triggered: product=%q price=%.2f", event.Product, event.Price)
 	}
 
 	return nil

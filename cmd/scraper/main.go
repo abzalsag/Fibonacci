@@ -11,12 +11,21 @@ import (
 
 	"github.com/abzalsag/fibonacci/internal/config"
 	"github.com/abzalsag/fibonacci/internal/platform/database"
+	redisplatform "github.com/abzalsag/fibonacci/internal/platform/redis"
 	"github.com/abzalsag/fibonacci/internal/scraper"
 	"github.com/joho/godotenv"
 )
 
 func main() {
 	_ = godotenv.Load()
+
+	mode := strings.ToLower(strings.TrimSpace(os.Getenv("SCRAPER_MODE")))
+	if mode == "" {
+		mode = "feed"
+	}
+	if mode != "mock" && mode != "feed" {
+		log.Fatalf("unsupported SCRAPER_MODE: %s", mode)
+	}
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -34,7 +43,15 @@ func main() {
 	}
 	defer pool.Close()
 
-	feeds := strings.Split(os.Getenv("SCRAPER_FEEDS"), ",")
+	var cache scraper.CacheInvalidator
+	redisClient, redisErr := redisplatform.NewClient(cfg.Redis)
+	if redisErr != nil {
+		log.Printf("Redis unavailable; scraper will continue without cache invalidation: %v", redisErr)
+	} else {
+		defer redisClient.Close()
+		cache = redisplatform.NewCache(redisClient)
+	}
+
 	brokers := os.Getenv("KAFKA_BROKERS")
 	if brokers == "" {
 		brokers = "localhost:9093"
@@ -50,10 +67,32 @@ func main() {
 		defer publisher.Close()
 	}
 
+	ingestion := scraper.NewIngestion(pool, publisher, cache)
 	client := scraper.NewFeedClient()
-	ingestion := scraper.NewIngestion(pool, publisher)
+	mockGenerator := scraper.NewMockGenerator()
+	feeds := strings.Split(os.Getenv("SCRAPER_FEEDS"), ",")
 
 	run := func() {
+		if mode == "mock" {
+			items, err := mockGenerator.Generate(ctx)
+			if err != nil {
+				log.Printf("mock generation error: %v", err)
+				return
+			}
+
+			success := 0
+			for _, item := range items {
+				if err := ingestion.Save(ctx, item); err != nil {
+					log.Printf("mock product %q: %v", item.Title, err)
+					continue
+				}
+				success++
+			}
+
+			log.Printf("mock scraping completed: %d/%d offers saved", success, len(items))
+			return
+		}
+
 		for _, feedURL := range feeds {
 			feedURL = strings.TrimSpace(feedURL)
 			if feedURL == "" {
@@ -74,11 +113,18 @@ func main() {
 				}
 				success++
 			}
+
 			log.Printf("feed processed: %d/%d products", success, len(products))
 		}
 	}
 
+	log.Printf("Scraper started in %s mode", mode)
 	run()
+
+	if os.Getenv("SCRAPER_ONCE") == "true" {
+		log.Println("One-time scraping completed")
+		return
+	}
 
 	ticker := time.NewTicker(15 * time.Minute)
 	defer ticker.Stop()

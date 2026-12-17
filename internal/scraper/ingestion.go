@@ -5,19 +5,51 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+type CacheInvalidator interface {
+	DeletePrefix(ctx context.Context, prefix string) error
+}
+
 type Ingestion struct {
 	db        *pgxpool.Pool
 	publisher *Publisher
+	cache     CacheInvalidator
 }
 
-func NewIngestion(db *pgxpool.Pool, publisher *Publisher) *Ingestion {
-	return &Ingestion{db: db, publisher: publisher}
+func NewIngestion(
+	db *pgxpool.Pool,
+	publisher *Publisher,
+	caches ...CacheInvalidator,
+) *Ingestion {
+	i := &Ingestion{db: db, publisher: publisher}
+	if len(caches) > 0 {
+		i.cache = caches[0]
+	}
+	return i
+}
+
+func invalidateCache(ctx context.Context, cache CacheInvalidator) error {
+	if cache == nil {
+		return nil
+	}
+
+	var errs []error
+	for _, prefix := range []string{
+		"fibonacci:catalog:",
+		"fibonacci:search:",
+	} {
+		if err := cache.DeletePrefix(ctx, prefix); err != nil {
+			errs = append(errs, fmt.Errorf("invalidate %s: %w", prefix, err))
+		}
+	}
+
+	return errors.Join(errs...)
 }
 
 func (i *Ingestion) Save(ctx context.Context, item FeedProduct) error {
@@ -131,6 +163,10 @@ func (i *Ingestion) Save(ctx context.Context, item FeedProduct) error {
 		if err != nil {
 			return fmt.Errorf("save price history: %w", err)
 		}
+	}
+
+	if err := invalidateCache(ctx, i.cache); err != nil {
+		log.Printf("cache invalidation warning: %v", err)
 	}
 
 	if i.publisher != nil {

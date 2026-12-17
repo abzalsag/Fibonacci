@@ -2,10 +2,16 @@ package service
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
+	"time"
 
 	"github.com/abzalsag/fibonacci/internal/repository/postgres"
 )
+
+const searchCacheTTL = 30 * time.Second
 
 type SearchRepository interface {
 	Search(ctx context.Context, filters postgres.SearchFilters) ([]postgres.SearchResult, error)
@@ -13,10 +19,15 @@ type SearchRepository interface {
 
 type SearchService struct {
 	repository SearchRepository
+	cache      Cache
 }
 
-func NewSearchService(repository SearchRepository) *SearchService {
-	return &SearchService{repository: repository}
+func NewSearchService(repository SearchRepository, caches ...Cache) *SearchService {
+	s := &SearchService{repository: repository}
+	if len(caches) > 0 {
+		s.cache = caches[0]
+	}
+	return s
 }
 
 func (s *SearchService) Search(
@@ -39,5 +50,29 @@ func (s *SearchService) Search(
 		filters.Offset = 0
 	}
 
-	return s.repository.Search(ctx, filters)
+	payload, err := json.Marshal(filters)
+	if err != nil {
+		return nil, err
+	}
+	hash := sha256.Sum256(payload)
+	key := "fibonacci:search:" + hex.EncodeToString(hash[:])
+
+	if value, ok := cacheRead[[]postgres.SearchResult](ctx, s.cache, key); ok {
+		return value, nil
+	}
+
+	value, err := s.repository.Search(ctx, filters)
+	if err != nil {
+		return nil, err
+	}
+
+	cacheWrite(ctx, s.cache, key, value, searchCacheTTL)
+	return value, nil
+}
+
+func (s *SearchService) Invalidate(ctx context.Context) error {
+	if s.cache == nil {
+		return nil
+	}
+	return s.cache.DeletePrefix(ctx, "fibonacci:search:")
 }
