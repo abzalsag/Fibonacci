@@ -11,6 +11,7 @@ type Config struct {
 	JWTSecret string
 	Database  DatabaseConfig
 	Redis     RedisConfig
+	MinIO     MinIOConfig
 }
 
 type DatabaseConfig struct {
@@ -29,6 +30,14 @@ type RedisConfig struct {
 	Port     string
 	Password string
 	DB       int
+}
+
+type MinIOConfig struct {
+	Endpoint  string
+	AccessKey string
+	SecretKey string
+	Bucket    string
+	UseSSL    bool
 }
 
 func Load() (Config, error) {
@@ -51,6 +60,11 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("invalid REDIS_DB: %w", err)
 	}
 
+	minioUseSSL, err := strconv.ParseBool(getEnv("MINIO_USE_SSL", "false"))
+	if err != nil {
+		return Config{}, fmt.Errorf("invalid MINIO_USE_SSL: %w", err)
+	}
+
 	cfg := Config{
 		HTTPAddr:  getEnv("HTTP_ADDR", ":8089"),
 		JWTSecret: os.Getenv("JWT_SECRET"),
@@ -69,6 +83,13 @@ func Load() (Config, error) {
 			Port:     getEnv("REDIS_PORT", "6381"),
 			Password: os.Getenv("REDIS_PASSWORD"),
 			DB:       redisDB,
+		},
+		MinIO: MinIOConfig{
+			Endpoint:  getEnv("MINIO_ENDPOINT", "localhost:9002"),
+			AccessKey: getEnv("MINIO_ACCESS_KEY", getEnv("MINIO_ROOT_USER", "")),
+			SecretKey: getEnv("MINIO_SECRET_KEY", getEnv("MINIO_ROOT_PASSWORD", "")),
+			Bucket:    getEnv("MINIO_BUCKET", "fibonacci"),
+			UseSSL:    minioUseSSL,
 		},
 	}
 
