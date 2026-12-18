@@ -37,6 +37,7 @@ import (
 	recommendationshandler "github.com/abzalsag/fibonacci/internal/handler/http/recommendations"
 	searchhandler "github.com/abzalsag/fibonacci/internal/handler/http/search"
 	storeanalyticshandler "github.com/abzalsag/fibonacci/internal/handler/http/storeanalytics"
+	swaggerdocs "github.com/abzalsag/fibonacci/internal/handler/http/swagger"
 	"github.com/abzalsag/fibonacci/internal/platform/database"
 	"github.com/abzalsag/fibonacci/internal/platform/objectstorage"
 	redisplatform "github.com/abzalsag/fibonacci/internal/platform/redis"
@@ -116,6 +117,9 @@ func main() {
 
 	mux := http.NewServeMux()
 
+	// API documentation
+	swaggerdocs.RegisterRoutes(mux)
+
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"status":"ok","service":"fibonacci-api"}`))
@@ -127,6 +131,7 @@ func main() {
 	mux.HandleFunc("POST /api/v1/auth/login", authHandler.Login)
 
 	protected := middleware.Authenticate(cfg.JWTSecret)
+	checkout(mux, pool, protected)
 
 	mux.Handle(
 		"GET /api/v1/users/me",

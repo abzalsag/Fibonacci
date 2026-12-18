@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="Fibonacci">
+<rect width="48" height="48" rx="14" fill="#353ACC"/>
+<path fill="#FFF" d="M10 36 15.3 15.7A7.65 7.65 0 0 1 22.7 10H39l-.5 2A7.8 7.8 0 0 1 31 18h-9L18 33.3A6.4 6.4 0 0 1 11.8 38H9.5Z"/>
+<path fill="#85F1D3" d="M22.6 22H35l-.55 2.1A7.9 7.9 0 0 1 26.8 30h-6.3Z"/>
+</svg>

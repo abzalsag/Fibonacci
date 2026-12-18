@@ -84,7 +84,7 @@ FROM demo_products d
 JOIN products p
     ON lower(p.title) = lower(d.title)
    AND lower(COALESCE(p.brand, '')) = lower(d.brand)
-JOIN demo_stores ds ON TRUE
+JOIN demo_stores ds ON NOT (d.category_slug IN ('shoes', 'clothing') AND ds.slug IN ('technodom', 'sulpak', 'mechta'))
 JOIN stores s ON s.slug = ds.slug
 ON CONFLICT (product_id, store_id)
 DO UPDATE SET
@@ -103,7 +103,7 @@ JOIN demo_products d
     ON lower(p.title) = lower(d.title)
    AND lower(COALESCE(p.brand, '')) = lower(d.brand)
 JOIN stores s ON s.id = o.store_id
-JOIN demo_stores ds ON ds.slug = s.slug
+JOIN demo_stores ds ON ds.slug = s.slug AND NOT (d.category_slug IN ('shoes', 'clothing') AND ds.slug IN ('technodom', 'sulpak', 'mechta'))
 WHERE NOT EXISTS (
     SELECT 1
     FROM price_history h
