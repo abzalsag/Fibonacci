@@ -1,0 +1,75 @@
+# Обзор маршрутов Go
+
+Статический поиск объявлений в исходниках. Наличие маршрута не подтверждает работоспособность или подключение к UI.
+
+| HTTP | Путь | Файл | Путь в OpenAPI |
+|---|---|---|---|
+| DELETE | `/api/v1/alerts/{id}` | internal/handler/http/features/routes.go | Да |
+| DELETE | `/api/v1/collections/{id}/items/{product_id}` | internal/handler/http/extras/routes.go | Да |
+| DELETE | `/api/v1/favorites/{id}` | internal/handler/http/features/routes.go | Да |
+| DELETE | `/api/v1/questions/{id}` | internal/handler/http/qa/routes.go | Да |
+| DELETE | `/api/v1/reviews/{id}` | internal/handler/http/reviews/routes.go | Да |
+| DELETE | `/api/v1/saved-searches/{id}` | internal/handler/http/engagement/routes.go | Да |
+| DELETE | `/api/v1/stores/{id}/subscribe` | internal/handler/http/extras/routes.go | Да |
+| DELETE | `/api/v1/watchlist/{id}` | internal/handler/http/growth/routes.go | Да |
+| GET | `/api/v1/activity/events` | internal/handler/http/growth/routes.go | Да |
+| GET | `/api/v1/activity/recently-viewed` | internal/handler/http/activity/routes.go | Нет |
+| GET | `/api/v1/activity/summary` | internal/handler/http/growth/routes.go | Да |
+| GET | `/api/v1/admin/dashboard` | internal/handler/http/admin/routes.go | Да |
+| GET | `/api/v1/admin/data-quality` | internal/handler/http/operations/routes.go | Да |
+| GET | `/api/v1/admin/popular-searches` | internal/handler/http/operations/routes.go | Да |
+| GET | `/api/v1/admin/reports` | internal/handler/http/operations/routes.go | Да |
+| GET | `/api/v1/admin/search-analytics` | internal/handler/http/operations/routes.go | Да |
+| GET | `/api/v1/admin/store-health` | internal/handler/http/operations/routes.go | Да |
+| GET | `/api/v1/alerts` | internal/handler/http/features/routes.go | Да |
+| GET | `/api/v1/categories` | internal/handler/http/catalog/routes.go | Да |
+| GET | `/api/v1/collections` | internal/handler/http/extras/routes.go | Да |
+| GET | `/api/v1/coupons` | internal/handler/http/growth/routes.go | Да |
+| GET | `/api/v1/deals` | internal/handler/http/deals/routes.go | Нет |
+| GET | `/api/v1/discovery/categories` | internal/handler/http/discovery/routes.go | Да |
+| GET | `/api/v1/discovery/price-drops` | internal/handler/http/discovery/routes.go | Да |
+| GET | `/api/v1/discovery/suggestions` | internal/handler/http/discovery/routes.go | Да |
+| GET | `/api/v1/discovery/trending` | internal/handler/http/discovery/routes.go | Да |
+| GET | `/api/v1/export/products.csv` | internal/handler/http/growth/routes.go | Да |
+| GET | `/api/v1/favorites` | internal/handler/http/features/routes.go | Да |
+| GET | `/api/v1/notifications` | internal/handler/http/notifications/routes.go | Нет |
+| GET | `/api/v1/offers/{id}/history` | internal/handler/http/features/routes.go | Да |
+| GET | `/api/v1/products` | internal/handler/http/catalog/routes.go | Да |
+| GET | `/api/v1/products/compare` | internal/handler/http/comparison/routes.go | Да |
+| GET | `/api/v1/products/{id}` | internal/handler/http/catalog/routes.go | Да |
+| GET | `/api/v1/products/{id}/analytics` | internal/handler/http/analytics/routes.go | Нет |
+| GET | `/api/v1/products/{id}/image` | internal/handler/http/productimages/handler.go | Да |
+| GET | `/api/v1/products/{id}/offers` | internal/handler/http/catalog/routes.go | Да |
+| GET | `/api/v1/products/{id}/price-trends` | internal/handler/http/extras/routes.go | Да |
+| GET | `/api/v1/products/{id}/questions` | internal/handler/http/qa/routes.go | Да |
+| GET | `/api/v1/products/{id}/reviews` | internal/handler/http/reviews/routes.go | Да |
+| GET | `/api/v1/recommendations` | internal/handler/http/recommendations/routes.go | Нет |
+| GET | `/api/v1/reports` | internal/handler/http/extras/routes.go | Да |
+| GET | `/api/v1/saved-searches` | internal/handler/http/engagement/routes.go | Да |
+| GET | `/api/v1/search` | internal/handler/http/search/routes.go | Да |
+| GET | `/api/v1/store-subscriptions` | internal/handler/http/extras/routes.go | Да |
+| GET | `/api/v1/stores` | internal/handler/http/catalog/routes.go | Да |
+| GET | `/api/v1/stores/analytics` | internal/handler/http/storeanalytics/routes.go | Да |
+| GET | `/api/v1/users/me` | cmd/api/main.go | Да |
+| GET | `/api/v1/users/me/preferences` | internal/handler/http/engagement/routes.go | Да |
+| GET | `/api/v1/watchlist` | internal/handler/http/growth/routes.go | Да |
+| PATCH | `/api/v1/admin/reports/{id}` | internal/handler/http/operations/routes.go | Да |
+| POST | `/api/v1/activity/events` | internal/handler/http/growth/routes.go | Да |
+| POST | `/api/v1/activity/views/{product_id}` | internal/handler/http/activity/routes.go | Нет |
+| POST | `/api/v1/alerts` | internal/handler/http/features/routes.go | Да |
+| POST | `/api/v1/auth/login` | cmd/api/main.go | Да |
+| POST | `/api/v1/auth/register` | cmd/api/main.go | Да |
+| POST | `/api/v1/collections` | internal/handler/http/extras/routes.go | Да |
+| POST | `/api/v1/collections/{id}/items` | internal/handler/http/extras/routes.go | Да |
+| POST | `/api/v1/coupons/redeem` | internal/handler/http/engagement/routes.go | Да |
+| POST | `/api/v1/favorites` | internal/handler/http/features/routes.go | Да |
+| POST | `/api/v1/products/{id}/image` | internal/handler/http/productimages/handler.go | Да |
+| POST | `/api/v1/questions` | internal/handler/http/qa/routes.go | Да |
+| POST | `/api/v1/questions/{id}/answers` | internal/handler/http/qa/routes.go | Да |
+| POST | `/api/v1/reports` | internal/handler/http/extras/routes.go | Да |
+| POST | `/api/v1/reviews` | internal/handler/http/reviews/routes.go | Да |
+| POST | `/api/v1/saved-searches` | internal/handler/http/engagement/routes.go | Да |
+| POST | `/api/v1/search/track` | internal/handler/http/operations/routes.go | Да |
+| POST | `/api/v1/stores/{id}/subscribe` | internal/handler/http/extras/routes.go | Да |
+| POST | `/api/v1/watchlist` | internal/handler/http/growth/routes.go | Да |
+| PUT | `/api/v1/users/me/preferences` | internal/handler/http/engagement/routes.go | Да |

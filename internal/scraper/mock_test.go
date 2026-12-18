@@ -13,8 +13,8 @@ func TestMockGeneratorGenerate(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(items) != 13*50 {
-		t.Fatalf("expected 650 items, got %d", len(items))
+	if len(items) != 13*50-3*7 {
+		t.Fatalf("expected 629 items, got %d", len(items))
 	}
 
 	stores := make(map[string]int)
@@ -34,6 +34,9 @@ func TestMockGeneratorGenerate(t *testing.T) {
 			t.Fatalf("unexpected source: %#v", item.Attributes)
 		}
 
+		if (item.CategorySlug == "shoes" || item.CategorySlug == "clothing") && (item.StoreSlug == "technodom" || item.StoreSlug == "sulpak" || item.StoreSlug == "mechta") {
+			t.Errorf("unexpected offer: %s / %s", item.StoreSlug, item.Title)
+		}
 		stores[item.StoreSlug]++
 		products[item.Title] = true
 	}
@@ -47,8 +50,12 @@ func TestMockGeneratorGenerate(t *testing.T) {
 	}
 
 	for store, count := range stores {
-		if count != 50 {
-			t.Errorf("store %s has %d products, expected 50", store, count)
+		expected := 50
+		if store == "technodom" || store == "sulpak" || store == "mechta" {
+			expected -= 7
+		}
+		if count != expected {
+			t.Errorf("store %s has %d products, expected %d", store, count, expected)
 		}
 	}
 }

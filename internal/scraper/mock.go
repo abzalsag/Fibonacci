@@ -461,6 +461,10 @@ func (g *MockGenerator) Generate(ctx context.Context) ([]FeedProduct, error) {
 
 	for _, store := range g.stores {
 		for _, product := range g.products {
+			if (product.CategorySlug == "shoes" || product.CategorySlug == "clothing") &&
+				(store.Slug == "technodom" || store.Slug == "sulpak" || store.Slug == "mechta") {
+				continue
+			}
 			if err := ctx.Err(); err != nil {
 				return nil, err
 			}

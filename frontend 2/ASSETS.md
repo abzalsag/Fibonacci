@@ -1,0 +1,71 @@
+# Catalog image sources
+Product illustrations for the university demo. Verify usage rights before public deployment.
+- ASUS TUF Gaming A15 — https://cdn2.cellphones.com.vn/x/media/catalog/product/l/a/laptop-asus-tuf-gaming-a15-fa506nf-hn005w-1.jpg
+- ASUS VivoBook 15 — https://digitalstore.com.co/wp-content/uploads/2025/01/01P525.jpg
+- ASUS Zenbook 14 OLED — https://id.store.asus.com/media/catalog/product/z/e/zenbook_14_oled_ux3405ma_product_photo_3s_foggy_silver_03_1.jpg
+- Acer Nitro V15 — https://www.speedcomputers.biz/wa-data/public/shop/products/50/63/246350/images/605719/605719.750x0.png
+- Adidas Essentials Tracksuit — https://assets.adidas.com/images/h_2000%2Cf_auto%2Cq_auto%2Cfl_lossy%2Cc_fill%2Cg_auto/44936cd1a90a444da5a0ac37012f1155_9366/Conjunto_adidas_Essentials_Negro_GN3974_01_laydown.jpg
+- Adidas Ultraboost — https://arosport.co.il/cdn/shop/products/ultraboost-4-0-bb6168-arosport--1_1024x1024.jpg?v=1774531894
+- Adidas Ultraboost 5 — https://images.alrashedplaza.com/grey/ID8813_1_FOOTWEAR_Photography_Side%20Lateral%20Center%20View_grey.jpg
+- Apple AirPods Pro 2 — https://mobilegear-eshop.s3.eu-central-1.amazonaws.com/prod/6f126c5ce066d68b6a26012bec347fc4.jpeg
+- Apple MacBook Air M3 13 — https://skay.ua/248246/apple-macbook-air-13-m3-chip-8256gb-mrxq3-2024-silver.jpg
+- Apple MacBook Pro M3 14 — https://www.istudio.store/cdn/shop/files/TH_Macbook_Pro_M3_Silver_PDP_Image_Position-1_cccfd8b6-d64c-4d9c-976e-77f55f76a189.jpg?v=1707290692
+- Apple Watch Series 10 — https://www.istore.bg/storage/products/Apple-Watch-Series-10-GPS-Cellular-46mm-Rose-Gold-Aluminium-Case-with-Light-Blush-Sport-Band-1.jpg
+- Apple iPhone 15 128GB — backend assets/products
+- Apple iPhone 16 128GB — backend assets/products
+- Apple iPhone 16 Pro 256GB — backend assets/products
+- Bosch Serie 4 Washing Machine — https://www.pametno.rs/slike/products/19/98/85159819/perilice-rublja-bosch-wan2806nby-perilica-rublja_d7bec4c2.jpeg
+- Bosch Washing Machine 8kg — https://d2x1ielih67ej4.cloudfront.net/media/d6/2d/37/1732614726/22737686_WGE03408GB_STP_def.webp
+- Canon EOS R50 Camera — https://thecamerastore.com/cdn/shop/products/Canon-EOS-R50_800x.jpg?v=1764305174
+- DeLonghi Magnifica S — https://hips.hearstapps.com/hmg-prod/images/dc8eefcaaf-sp-14236609-690dafd2e5fc8.jpg?crop=1xw%3A1xh%3Bcenter
+- Decathlon Domyos Dumbbells — https://contents.mediadecathlon.com/m10875111/k%24b8048f62c4b98de0ef3faad436e13114/picture.jpg
+- Dell Inspiron 15 — https://brightstarcomp.com/cdn/shop/files/Web_Inspiron_15_3530_1.jpg?v=1754552071
+- Dyson V15 Detect — https://album.mediaset.es/eimg/2026/03/25/aspiradora-dyson-v15-detect-16-9-aspect-ratio-default-0_da39.jpg
+- Dyson V8 Vacuum Cleaner — https://cb.scene7.com/is/image/Crate/DysonV8AnmlCLVacuumSSF22_VND/%24web_pdp_main_carousel_high%24/221122180314/dyson-v8-animal-cordless-vacuum.jpg
+- Google Pixel 9 128GB — backend assets/products
+- HP Pavilion 15 — https://www.laptopspirit.fr/comparateur/images/fiches/2/G-23718-3-hp-pavilion-15-cc-gris-2017-2.jpg
+- JBL Charge 5 — https://www.jbl.es/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw5c199119/JBL_CHARGE5_FRONT_BLUE_0071_x3.png?sh=680&sw=680
+- JBL Tune 770NC — https://cdn11.bigcommerce.com/s-sp9oc95xrw/images/stencil/1280x1280/products/19019/71234/1__05300.1701191481.jpg?c=2
+- LG OLED C4 55 inch — https://overtech.co.ke/wp-content/uploads/2025/01/12.jpg
+- LG UHD TV 55 inch — https://m2.ngt.ma/13016-large_default/t%C3%A9l%C3%A9viseur-lg-uhd-smart-tv-4k-55-55uq80006ld-.jpg
+- Lenovo IdeaPad Slim 3 — https://imagedelivery.net/JAV112JY973Crznn4xb8Sg/9674aa2d-3501-4422-c4cb-d0fb3f021e00/public
+- Lenovo IdeaPad Slim 5 — https://s13emagst.akamaized.net/products/66404/66403887/images/res_72c4b8630da8a157fe9d728c460a5c4a.png
+- Lenovo Legion 5 — https://static-media.laptopoutlet.co.uk/catalog/product/0/b/0bf55ee16ca3d58217f5bb13bfe5cfcb.jpg?height=650
+- MSI Katana 15 — https://bigmag.ua/image/cache/catalog/new/Wind/MSI%20Katana%2015%20HX%20B14WGK-293US%20%28KATANA15HXB14293%29/5-650x540.jpg
+- MacBook Air M4 256GB — https://cdn.jiostore.online/v2/jmd-asp/jdprod/wrkr/products/pictures/item/free/original/apple/494494495/0/IOTk_5sojN-SMr8mxU3Q-Apple-MacBook-Air-494494495-i-1-1200Wx1200H.jpeg
+- MacBook Pro M4 512GB — https://plazavea.vteximg.com.br/arquivos/ids/30343259-418-418/imageUrl_1.jpg
+- New Balance 574 — https://desmoinesshoes.com/cdn/shop/files/newbalance_ML574EVG_1.png?v=1753091546&width=1080
+- Nike Air Max 270 — https://shopcgx.com/cdn/shop/files/AURORA_AH8050-100_PHSLH001-2000.jpg?v=1709347604
+- Nike Hoodie Club Fleece — https://scottsdalegolf.b-cdn.net/storage/167982/conversions/nike-sportswearhoodie-white--%282%29-compressed.jpg
+- Nintendo Switch OLED — https://i5-mx.walmartimages.com/samsmx/images/product-images/img_large/980031501l.jpg
+- Philips Airfryer XL — https://a.allegroimg.com/original/114a88/a4536b3c422499f4dc3a4125a435/FRYTKOWNICA-BEZTLUSZCZOWA-PIEKARNIK-PHILIPS-HD9270-90-AIRFRYER-DUZY-XL-6-2L
+- Philips Airfryer XXL — https://cdn.dsmcdn.com/ty1795/prod/QC_PREP/20251127/23/3ebbb667-1eea-3c0f-a064-3b325fab7769/1_org_zoom.jpg
+- Puma RS-X — https://images.puma.com/image/upload/f_auto%2Cq_auto%2Cb_rgb%3Afafafa%2Cw_450%2Ch_450/global/400995/02/sv01/fnd/PHL/fmt/png
+- Samsung Bespoke Refrigerator — https://pim11.bigbang.si/Products/00/20/994/862/20994862/RB34C7B5E12-EF_002_R%20Perspective_Clean%20White.png
+- Samsung Galaxy A56 256GB — backend assets/products
+- Samsung Galaxy Buds3 Pro — https://s3.pricemestatic.com/Images/RetailerProductImages/StRetailer1394/rp_925375923_1_0000335352_multi_l.png
+- Samsung Galaxy S24 256GB — https://cdn.idealo.com/folder/Product/203713/8/203713833/s1_produktbild_max/samsung-galaxy-s24-256gb-marble-gray.jpg
+- Samsung Galaxy S25 256GB — backend assets/products
+- Samsung Galaxy S25 Ultra 512GB — backend assets/products
+- Samsung Galaxy Watch 7 — https://flexmobile.ca/cdn/shop/files/0861768_1200x1200.jpg?v=1740781339
+- Samsung Microwave 23L — https://cdn.media.amplience.net/i/lmg/165917915-100000292976MS23K3513AWSG_01-2100.jpg?v=1
+- Samsung Smart TV 65 inch — https://i5-mx.walmartimages.com/samsmx/images/product-images/img_large/981011029-4l.jpg
+- Sony PlayStation 5 Slim — https://a.allegroimg.com/original/29b089/57b4c5a04daaabfbca99992fe857/Konsola-Sony-PlayStation-5-z-napedem-Slim-D-Chassis-1TB-PS5-PAD-DualSense-Stan-opakowania-oryginalne
+- Sony WH-1000XM5 — https://cdn.uniquephoto.com/resources/uniquephoto/images/products/processed/SYCD3506.detail.a.png
+- Tefal Easy Fry — https://a.allegroimg.com/original/1187cb/53fdd6ec4a0d930cca635d2ce76f/Frytkownica-beztluszczowa-TEFAL-Easy-Fry-EY245B10
+- The North Face Jacket — https://lineasportmatera.com/cdn/shop/files/Image_21399.jpg?v=1712093367&width=1920
+- Xbox Series X — https://www.maxgaming.gg/bilder/artiklar/zoom/17600_1.jpg?m=1663147719
+- Xiaomi 14T 256GB — backend assets/products
+- Xiaomi Electric Scooter 4 — https://a.allegroimg.com/original/291904/3b537d504a2e990e28d5d498d199/Hulajnoga-elektryczna-Xiaomi-Electric-Scooter-4
+- Xiaomi Redmi Note 13 256GB — https://www.incehesap.com/resim/urun/202403/65fd9a7b5c13a0.17527399_jnegflmiphqko.webp
+- Xiaomi Redmi Note 14 Pro — backend assets/products
+- Xiaomi Robot Vacuum S10 — https://public.keskofiles.com/f/k-ruoka/product/6934177781926?bg=ffffff&fit=fill&fm=jpg&h=630&q=80&w=1200
+- Xiaomi Smart Air Purifier 4 — https://mi-home.lt/cdn/shop/products/4123_xiaomi_smart_air_purifier_4-1-base-1600px.png?v=1705078915&width=1260
+- Xiaomi Smart Band 9 — https://3logic.ru/pimg/pim/regular/1469461.jpg
+- Yamaha F310 Acoustic Guitar — https://cdn.shopaccino.com/music-manchester/products/yamaha-f310-6-strings-acoustic-guitar-natural-154059_m.jpg?v=681
+- iPhone 15 128GB — backend assets/products
+- iPhone 16 128GB — backend assets/products
+- iPhone 16 Pro 256GB — backend assets/products
+- iPhone 16 Pro Max 512GB — backend assets/products
+- mechta — https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7c/4a/aa/7c4aaabf-b39d-d1b4-12a2-413959ef7a69/AppIcon-0-1x_U007ephone-0-1-0-85-220-0.png/512x512bb.png
+- freedom-market — https://static.tildacdn.pro/tild3734-6336-4231-b664-313666356361/Freedom_Favicon1.png
