@@ -1,0 +1,302 @@
+dialog.leo {
+  padding: 0;
+  background: white;
+  width: min(440px, 94vw);
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 35px 85px #131a493d;
+  max-height: 94dvh;
+}
+.leo::backdrop {
+  background: #ffffff52;
+  backdrop-filter: blur(4px);
+}
+.leoShell {
+  display: flex;
+  flex-direction: column;
+  height: min(650px, 90dvh);
+  color: #131b44;
+}
+.leoHead {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 12px 18px;
+  gap: 10px;
+  margin: 0;
+  min-height: auto;
+  flex: none;
+}
+.leoHead img {
+  width: 43px;
+}
+.leoHead div {
+  flex: 1;
+}
+.leoHead strong,
+.leoHead small,
+.leoItem small {
+  display: block;
+}
+.leoHead strong {
+  font-size: 20px;
+  line-height: 1.2;
+}
+.leoHead button {
+  padding: 8px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.leoBody {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px;
+  background: linear-gradient(#eff9ff, white 80%);
+}
+.leoWelcome {
+  text-align: center;
+}
+.leoWelcome img {
+  display: block;
+  margin: 2px auto;
+  width: min(148px, 19dvh);
+  filter: drop-shadow(0 10px 10px #10939621);
+}
+.leoWelcome h2 {
+  margin: 10px 0;
+  font-size: 27px;
+}
+.leoWelcome p {
+  margin: 0 auto 20px;
+  max-width: 310px;
+}
+.leoWelcome button,
+.leoItem {
+  width: 100%;
+  border: 1px solid #e0e6f4;
+  background: white;
+  justify-content: space-between;
+  margin: 8px 0;
+  text-align: left;
+  box-shadow: 0 3px 8px #111a4405;
+}
+.leoBody .leoItem:hover,
+.leoWelcome button:hover {
+  border-color: #4c54dd;
+  background: #f8f9ff;
+}
+.leoItem {
+  padding: 9px 12px;
+}
+.leoItem div:nth-child(2) {
+  flex: 1;
+}
+.leoItem .photo {
+  width: 60px;
+  margin: 0;
+  aspect-ratio: 1;
+}
+.leoItem small {
+  color: #363bcc;
+  font-size: 15px;
+  font-weight: 700;
+}
+.leoBody svg {
+  color: #4148c5;
+  width: 17px;
+}
+.leoQuestion {
+  background: #3c40cc;
+  color: white;
+  margin: 0 0 18px auto;
+  max-width: 90%;
+  overflow-wrap: anywhere;
+  text-align: left;
+  border-radius: 20px 20px 4px 20px;
+}
+.leoLead {
+  margin: 8px 0;
+  color: #171e4a;
+  font-weight: 650;
+}
+.leoReset {
+  margin: 14px auto 0;
+}
+.leoShell form {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+  margin: 8px 16px 16px;
+  border: 1px solid #c9d3ea;
+  border-radius: 20px;
+  background: white;
+}
+.leoShell form:focus-within {
+  border-color: #4346d9;
+}
+.leoShell input {
+  background: white;
+  padding: 6px;
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.leoShell form button {
+  background: #393ed5;
+  color: white;
+  border-radius: 14px;
+  padding: 12px;
+}
+.leoShell form button:disabled {
+  opacity: 0.45;
+}
+header > button.leoLaunch,
+header > button.leoLaunch:hover {
+  background: transparent;
+  color: #182046;
+  gap: 5px;
+  padding: 2px 4px;
+  flex: none;
+  font-weight: 800;
+}
+.leoLaunch img {
+  width: 42px;
+  height: 42px;
+}
+body > div > header > nav {
+  margin-left: 0;
+}
+.leoAnswer,
+.leoThinking {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.leoAnswer p {
+  flex: 1;
+  color: #1a2851;
+  font-weight: 550;
+  margin: 6px 0;
+}
+.leoAnswer button,
+.leoShell form .leoMic {
+  background: #ecf2ff;
+  color: #3940c5;
+  padding: 9px;
+}
+.leoShell form .leoMic[aria-pressed="true"] {
+  background: #ffdfd9;
+  color: #ac3322;
+}
+.leoThinking img {
+  width: 44px;
+  animation: leoLook 0.6s ease-in-out alternate infinite;
+}
+.leoTurn {
+  margin: 10px 0 22px;
+}
+.leoHint {
+  padding: 4px 16px;
+}
+@keyframes leoLook {
+  from {
+    transform: translateY(3px) rotate(-7deg);
+  }
+  to {
+    transform: translateY(-4px) rotate(8deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leoThinking img {
+    animation: none;
+  }
+}
+@media (max-width: 1160px) {
+  header > nav a {
+    padding: 7px;
+    gap: 4px;
+  }
+  header > nav {
+    gap: 3px;
+  }
+  header > .logo small {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  header > nav a {
+    font-size: 13px;
+    padding: 4px;
+  }
+}
+@media (max-width: 900px) {
+  header > nav a {
+    font-size: 11px;
+  }
+  body > div > header {
+    gap: 5px;
+  }
+  header > button.leoLaunch {
+    font-size: 13px;
+  }
+  header > .leoLaunch img {
+    width: 34px;
+    height: 34px;
+  }
+  header > a.ml-auto {
+    font-size: 12px;
+    padding: 4px;
+    gap: 3px;
+  }
+}
+@media (max-width: 445px) {
+  header > .logo {
+    font-size: 19px;
+    gap: 4px;
+    padding-right: 0;
+  }
+  header > .logo img {
+    width: 29px;
+    height: 29px;
+  }
+  header > a.ml-auto svg {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  header > .logo {
+    font-size: 16px;
+  }
+  header > .leoLaunch img {
+    width: 27px;
+    height: 27px;
+  }
+}
+header a.compactCatalog {
+  display: none;
+}
+@media (max-width: 900px) {
+  header a.compactCatalog {
+    display: flex;
+    flex: none;
+    padding: 5px;
+    min-width: 32px;
+    color: #373bc6;
+    background: transparent;
+  }
+}
+@media (max-width: 365px) {
+  header > a.ml-auto {
+    font-size: 11px;
+    padding: 3px;
+  }
+  header > button.leoLaunch {
+    padding: 2px;
+    gap: 2px;
+  }
+  header a.compactCatalog {
+    padding: 2px;
+    min-width: 25px;
+  }
+}

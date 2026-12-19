@@ -56,7 +56,7 @@ func (r *ExtrasRepository) PriceTrends(ctx context.Context, productID string, da
 			AVG(ph.price)::float8,
 			COUNT(DISTINCT ph.offer_id)
 		FROM price_history ph
-		JOIN offers o ON o.id = ph.offer_id
+		JOIN catalog_offers o ON o.id = ph.offer_id
 		WHERE o.product_id = $1
 		  AND ph.recorded_at >= NOW() - ($2 * INTERVAL '1 day')
 		GROUP BY date_trunc('day', ph.recorded_at)

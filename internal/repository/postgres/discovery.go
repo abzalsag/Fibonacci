@@ -53,7 +53,7 @@ func (r *DiscoveryRepository) Trending(ctx context.Context, limit int) ([]Trendi
 		       COUNT(o.id)::int
 		FROM products p
 		LEFT JOIN categories c ON c.id = p.category_id
-		LEFT JOIN offers o ON o.product_id = p.id
+		LEFT JOIN catalog_offers o ON o.product_id = p.id
 		GROUP BY p.id, c.name
 		ORDER BY COUNT(o.id) DESC, p.created_at DESC
 		LIMIT $1
@@ -145,14 +145,14 @@ func (r *DiscoveryRepository) PriceDrops(ctx context.Context, limit int) ([]Pric
 		current_offers AS (
 			SELECT DISTINCT ON (o.product_id)
 			       o.product_id, o.price
-			FROM offers o
+			FROM catalog_offers o
 			ORDER BY o.product_id, o.price ASC
 		),
 		product_history AS (
 			SELECT co.product_id, co.price AS current_price,
 			       AVG(h.average_price) AS average_price
 			FROM current_offers co
-			JOIN offers o ON o.product_id = co.product_id
+			JOIN catalog_offers o ON o.product_id = co.product_id
 			JOIN historical h ON h.offer_id = o.id
 			GROUP BY co.product_id, co.price
 		)

@@ -56,10 +56,10 @@ func (r *SearchRepository) Search(
 			COALESCE(p.brand, ''),
 			COALESCE(p.model, ''),
 			COALESCE(p.image_url, ''),
-			COALESCE(MIN(o.price), 0)::float8,
+			COALESCE(MIN(o.price), 0)::float8 AS lowest_price,
 			COUNT(o.id)::int
 		FROM products p
-		LEFT JOIN offers o ON o.product_id = p.id
+		LEFT JOIN catalog_offers o ON o.product_id = p.id
 		WHERE
 			($1 = '' OR p.title ILIKE '%' || $1 || '%'
 			 OR p.brand ILIKE '%' || $1 || '%'
@@ -68,7 +68,7 @@ func (r *SearchRepository) Search(
 			AND ($3 = 0 OR o.price >= $3)
 			AND ($4 = 0 OR o.price <= $4)
 			AND ($5 = '' OR EXISTS (
-				SELECT 1 FROM offers so
+				SELECT 1 FROM catalog_offers so
 				WHERE so.product_id = p.id
 				  AND so.store_id = NULLIF($5, '')::uuid
 			))

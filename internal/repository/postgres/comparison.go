@@ -44,7 +44,7 @@ func (r *ComparisonRepository) Compare(
 			COUNT(DISTINCT o.store_id)::int,
 			COALESCE(
 				(SELECT s.name
-				 FROM offers cheapest
+				 FROM catalog_offers cheapest
 				 JOIN stores s ON s.id = cheapest.store_id
 				 WHERE cheapest.product_id = p.id
 				 ORDER BY cheapest.price ASC
@@ -52,7 +52,7 @@ func (r *ComparisonRepository) Compare(
 				''
 			)
 		FROM products p
-		LEFT JOIN offers o ON o.product_id = p.id
+		LEFT JOIN catalog_offers o ON o.product_id = p.id
 		WHERE p.id = ANY($1::uuid[])
 		GROUP BY p.id
 		ORDER BY MIN(o.price) ASC NULLS LAST

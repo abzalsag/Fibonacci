@@ -111,7 +111,7 @@ func (r *GrowthRepository) ListWatchlist(ctx context.Context, userID string) ([]
 			w.created_at::text
 		FROM product_watchlist w
 		JOIN products p ON p.id = w.product_id
-		LEFT JOIN offers o ON o.product_id = p.id
+		LEFT JOIN catalog_offers o ON o.product_id = p.id
 		WHERE w.user_id = $1
 		GROUP BY w.id, p.id
 		ORDER BY w.created_at DESC
@@ -233,7 +233,7 @@ func (r *GrowthRepository) ExportProducts(ctx context.Context) ([]ExportProduct,
 			COUNT(o.id)
 		FROM products p
 		LEFT JOIN categories c ON c.id = p.category_id
-		LEFT JOIN offers o ON o.product_id = p.id
+		LEFT JOIN catalog_offers o ON o.product_id = p.id
 		GROUP BY p.id, c.name
 		ORDER BY p.title
 	`)

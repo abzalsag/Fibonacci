@@ -38,6 +38,59 @@ tags:
   - name: Export
 
 paths:
+  /api/v1/pascal/deals:
+    get:
+      summary: In-stock Pascal offers and eligible promo codes
+      responses:
+        '200':
+          description: Pascal demo offers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/PascalDeal'}
+  /api/v1/pascal/club:
+    get:
+      security: [{BearerAuth: []}]
+      responses:
+        '200': &clubResponse
+          description: Membership, points and issued gift certificates
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PascalClub'}
+    post:
+      security: [{BearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ClubAction'}
+      responses:
+        '200': *clubResponse
+        '422': {description: Invalid or already redeemed gift}
+  /api/v1/activity/views/{product_id}:
+    post:
+      security: [{BearerAuth: []}]
+      parameters:
+        - {in: path, name: product_id, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '201': {description: Recorded}
+  /api/v1/activity/recently-viewed:
+    get:
+      security: [{BearerAuth: []}]
+      parameters:
+        - {in: query, name: limit, schema: {type: integer, maximum: 50}}
+      responses:
+        '200':
+          description: Recent products
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: '#/components/schemas/Viewed'}
   /api/v1/demo-orders:
     get:
       summary: List my last 100 simulated orders
@@ -64,10 +117,13 @@ paths:
               type: object
               required: [offer_id, request_id, recipient, city]
               properties:
+                months: {type: integer, enum: [0,3,6,12], default: 0}
+                promo: {type: string}
+                spend: {type: boolean}
                 offer_id: {type: string, format: uuid}
                 request_id: {type: string, format: uuid}
                 recipient: {type: string, minLength: 2, maxLength: 50}
-                city: {type: string, enum: [Алматы, Астана, Шымкент]}
+                city: {type: string, enum: ['Алматы', 'Астана', 'Шымкент', 'Абай', 'Актау', 'Актобе', 'Атырау', 'Балхаш', 'Жезказган', 'Караганда', 'Кокшетау', 'Конаев', 'Костанай', 'Кызылорда', 'Павлодар', 'Петропавловск', 'Риддер', 'Рудный', 'Семей', 'Степногорск', 'Талдыкорган', 'Тараз', 'Темиртау', 'Туркестан', 'Уральск', 'Усть-Каменогорск', 'Экибастуз']}
       responses:
         '200':
           description: Demo order
@@ -88,6 +144,7 @@ paths:
               type: object
               required: [scenario]
               properties:
+                bank: {type: string, enum: [Kaspi, Halyk, Freedom Bank, Forte Bank]}
                 scenario: {type: string, enum: [approve, decline]}
       responses:
         '200':
@@ -282,6 +339,29 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
+  /api/v1/leo/search:
+    post:
+      tags: [Search]
+      summary: Find catalog products by Kazakh or Russian text and budget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query: {type: string, minLength: 1, maxLength: 240}
+                context: {type: string, maxLength: 240}
+                language: {type: string, enum: [ru, kk]}
+      responses:
+        '200':
+          description: Up to six catalog matches and parsed price bounds in KZT
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LeoResults'}
+        '400': {description: Invalid query}
+        '500': {description: Catalog unavailable}
   /api/v1/search:
     get:
       tags: [Search]
@@ -489,7 +569,7 @@ paths:
   /api/v1/offers/{id}/history:
     get:
       tags: [Price History]
-      summary: Get offer price history
+      summary: Get offer price history for the last 180 days
       parameters:
         - $ref: '#/components/parameters/ID'
       responses:
@@ -1174,13 +1254,88 @@ components:
         default: 0
 
   schemas:
+    LeoResults:
+      type: object
+      required: [items, min_price, max_price, total, reply, context, language]
+      properties:
+        reply: {type: string}
+        context: {type: string}
+        language: {type: string, enum: [ru, kk]}
+        min_price: {type: integer}
+        max_price: {type: integer}
+        total: {type: integer}
+        items:
+          type: array
+          items:
+            type: object
+            required: [id,category_id,title,brand,model,image_url,lowest_price,offer_count]
+            properties:
+              id: {type: string}
+              category_id: {type: string}
+              title: {type: string}
+              brand: {type: string}
+              model: {type: string}
+              image_url: {type: string}
+              lowest_price: {type: number}
+              offer_count: {type: integer}
+    Viewed:
+      type: object
+      required: [product_id,title,image_url,lowest_price,view_count,last_viewed_at]
+      properties:
+        product_id: {type: string}
+        title: {type: string}
+        image_url: {type: string}
+        lowest_price: {type: number}
+        view_count: {type: integer}
+        last_viewed_at: {type: string}
+    PascalDeal:
+      type: object
+      required: [offer_id,product_id,title,price,code,percent,terms]
+      properties:
+        offer_id: {type: string}
+        product_id: {type: string}
+        title: {type: string}
+        price: {type: number}
+        code: {type: string, nullable: true}
+        percent: {type: number, nullable: true}
+        terms: {type: array, items: {type: integer}}
+    ClubAction:
+      type: object
+      required: [action]
+      properties:
+        action: {type: string, enum: [activate,buy,redeem,seller]}
+        key: {type: string, format: uuid}
+        amount: {type: integer}
+        name: {type: string}
+        code: {type: string}
+    PascalClub:
+      type: object
+      required: [points,card,seller,gifts]
+      properties:
+        points: {type: integer}
+        card: {type: boolean}
+        seller: {type: string}
+        gifts:
+          type: array
+          items:
+            type: object
+            required: [amount,code,used]
+            properties:
+              amount: {type: integer}
+              code: {type: string}
+              used: {type: boolean}
     DemoOrder:
       type: object
-      required: [id, title, amount, state, city, recipient, created_at, finished_at]
+      required: [id, title, amount, state, city, recipient, created_at, finished_at, discount, spent, cashback, months]
       properties:
         id: {type: string, format: uuid}
         title: {type: string}
         amount: {type: number}
+        discount: {type: number}
+        cashback: {type: integer}
+        months: {type: integer}
+        bank: {type: string}
+        spent: {type: integer}
         state: {type: string, enum: [pending, paid, declined]}
         city: {type: string}
         recipient: {type: string}

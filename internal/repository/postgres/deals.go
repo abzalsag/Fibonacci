@@ -43,7 +43,7 @@ func (r *DealsRepository) List(ctx context.Context, limit int) ([]Deal, error) {
 				MAX(o.price) AS highest_price,
 				COUNT(o.id) AS offer_count
 			FROM products p
-			JOIN offers o ON o.product_id = p.id
+			JOIN catalog_offers o ON o.product_id = p.id
 			WHERE o.availability = 'in_stock'
 			GROUP BY p.id, p.title, p.brand, p.image_url
 			HAVING COUNT(o.id) >= 2 AND MAX(o.price) > MIN(o.price)
@@ -54,7 +54,7 @@ func (r *DealsRepository) List(ctx context.Context, limit int) ([]Deal, error) {
 				s.name AS store_name,
 				s.slug AS store_slug,
 				o.product_url
-			FROM offers o
+			FROM catalog_offers o
 			JOIN stores s ON s.id = o.store_id
 			WHERE o.availability = 'in_stock'
 			ORDER BY o.product_id, o.price ASC

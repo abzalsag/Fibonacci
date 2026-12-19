@@ -46,7 +46,7 @@ func (r *AnalyticsRepository) ProductPrices(
 				)::float8
 				ELSE 0
 			END
-		FROM offers o
+		FROM catalog_offers o
 		JOIN stores s ON s.id = o.store_id
 		LEFT JOIN price_history ph ON ph.offer_id = o.id
 		WHERE o.product_id = $1::uuid

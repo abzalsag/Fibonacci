@@ -32,7 +32,7 @@ func (r *StoreAnalyticsRepository) List(
 	rows, err := r.pool.Query(ctx, `
 		WITH product_minimums AS (
 			SELECT product_id, MIN(price) AS min_price
-			FROM offers
+			FROM catalog_offers
 			GROUP BY product_id
 		)
 		SELECT
@@ -54,7 +54,7 @@ func (r *StoreAnalyticsRepository) List(
 				) * 100
 			END
 		FROM stores s
-		LEFT JOIN offers o ON o.store_id = s.id
+		LEFT JOIN catalog_offers o ON o.store_id = s.id
 		LEFT JOIN product_minimums pm ON pm.product_id = o.product_id
 		WHERE s.is_active = TRUE
 		GROUP BY s.id, s.name
