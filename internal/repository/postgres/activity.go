@@ -53,7 +53,7 @@ func (r *ActivityRepository) RecentlyViewed(
 			COALESCE(p.image_url, ''),
 			COALESCE((
 				SELECT MIN(o.price)::float8
-				FROM offers o
+				FROM catalog_offers o
 				WHERE o.product_id = p.id
 			), 0),
 			v.view_count,

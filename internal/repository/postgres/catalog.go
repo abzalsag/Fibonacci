@@ -213,7 +213,7 @@ func (r *CatalogRepository) ListOffersByProduct(
 	rows, err := r.db.Query(ctx, `
 		SELECT o.id, o.product_id, o.store_id, s.name,
 		       o.price, o.currency, o.product_url, o.availability
-		FROM offers o
+		FROM catalog_offers o
 		JOIN stores s ON s.id = o.store_id
 		WHERE o.product_id = $1
 		ORDER BY o.price ASC

@@ -1,5 +1,7 @@
+import { cities } from "./cities";
+import { Plan, Schedule } from "./NewPlan";
 import { useState, useEffect } from "react";
-import { api, type DemoOrder } from "./api";
+import { api, type DemoOrder, banks, type Bank } from "./api";
 import {
   CheckCircle2,
   ShieldCheck,
@@ -30,7 +32,17 @@ function Item({ title, price }: { title: string; price: number }) {
     </div>
   );
 }
-export function Checkout({ page, id }: { page: string; id: string }) {
+export function Checkout({
+  page,
+  id,
+  initial,
+}: {
+  page: string;
+  id: string;
+  initial: number;
+}) {
+  const [bank, setBank] = useState<Bank>("Kaspi");
+  const [months, term] = useState(0);
   const [orders, set] = useState<DemoOrder[]>(),
     [error, fail] = useState(""),
     [busy, wait] = useState(false),
@@ -40,13 +52,36 @@ export function Checkout({ page, id }: { page: string; id: string }) {
     price: number;
     offer: string;
   }>();
+  const [promo, code] = useState(""),
+    [spend, usePoints] = useState(false);
+  const [club, membership] = useState<Awaited<ReturnType<typeof api.club>>>();
+  const [deal, offer] =
+    useState<Awaited<ReturnType<typeof api.deals>>[number]>();
+  const match = !!deal?.code && promo.trim().toUpperCase() === deal.code;
+  const percent = Math.max(club?.card ? 3 : 0, match ? deal?.percent || 0 : 0);
+  const price = item?.price || 0,
+    discount = Math.floor((price * percent) / 100),
+    limit = Math.min(club?.points || 0, Math.floor((price - discount) / 2)),
+    used = spend ? limit : 0,
+    total = price - discount - used;
   const [key] = useState(() => crypto.randomUUID());
   useEffect(() => {
     let live = true;
     fail("");
     const fetchData = async () => {
       if (page === "checkout") {
-        const [p, a] = await Promise.all([api.product(id), api.offers(id)]);
+        const [p, a, c, d] = await Promise.all([
+          api.product(id),
+          api.offers(id),
+          api.club(),
+          api.deals(),
+        ]);
+        if (live) {
+          membership(c);
+          const match = d.find((x) => x.product_id === id);
+          offer(match);
+          term(match?.terms?.includes(initial) ? initial : 0);
+        }
         const o = a.find(
           (x) =>
             x.product_url === "#checkout/" + id &&
@@ -135,6 +170,9 @@ export function Checkout({ page, id }: { page: string; id: string }) {
                     key,
                     String(f.get("recipient")),
                     String(f.get("city")),
+                    promo.trim(),
+                    spend,
+                    months,
                   ),
                 );
               }}
@@ -152,20 +190,82 @@ export function Checkout({ page, id }: { page: string; id: string }) {
               </label>
               <label>
                 Город самовывоза
-                <select className="mt-2 block w-full" name="city">
-                  <option>Алматы</option>
-                  <option>Астана</option>
-                  <option>Шымкент</option>
+                <select
+                  className="mt-2 block w-full"
+                  name="city"
+                  defaultValue={localStorage.fibCity || "Алматы"}
+                  onChange={(e) => {
+                    localStorage.fibCity = e.target.value;
+                    window.dispatchEvent(new Event("fibcity"));
+                  }}
+                >
+                  {cities.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
                 </select>
               </label>
-              <button className="on" disabled={busy}>
+              {deal?.code && (
+                <label>
+                  Промокод Pascal
+                  <input
+                    className="mt-2 block w-full !bg-slate-100"
+                    placeholder="Введите промокод"
+                    value={promo}
+                    onChange={(e) => code(e.target.value)}
+                  />
+                  {match ? (
+                    <small>Скидка {percent}% применена</small>
+                  ) : (
+                    <button type="button" onClick={() => code(deal.code!)}>
+                      Применить {deal.code}
+                    </button>
+                  )}
+                  {promo.trim() && !match && (
+                    <small role="alert">Проверьте промокод</small>
+                  )}
+                </label>
+              )}
+              {limit > 0 && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={spend}
+                    onChange={(e) => usePoints(e.target.checked)}
+                  />{" "}
+                  Списать {money(limit)} баллами
+                </label>
+              )}
+              <button
+                className="on"
+                disabled={busy || (!!promo.trim() && !match)}
+              >
                 Перейти к оплате <ArrowRight />
               </button>
             </form>
             <section className="!m-0">
               <Item title={item.title} price={item.price} />
               <p>Самовывоз · бесплатно</p>
-              <b>Итого {money(item.price)}</b>
+              {discount > 0 && (
+                <p>
+                  {match ? "Промокод" : "Суперкарта"} · −{money(discount)}
+                </p>
+              )}
+              {club?.card && deal?.code && (
+                <small>Действует наибольшая скидка.</small>
+              )}
+              {used > 0 && <p>Баллы · −{money(used)}</p>}
+              {deal && (
+                <Plan
+                  deal={deal}
+                  total={total}
+                  value={months}
+                  onChange={term}
+                />
+              )}
+              <b>Итого {money(total)}</b>
+              <p className="dealLine">
+                Кэшбэк 2% · +{Math.floor(total * 0.02)} Б
+              </p>
             </section>
           </div>
         </>
@@ -180,6 +280,22 @@ export function Checkout({ page, id }: { page: string; id: string }) {
           )}
           <h1>{pending ? "Подтвердите оплату" : status[order.state]}</h1>
           <Item title={order.title} price={order.amount} />
+          {order.months > 0 && (
+            <>
+              <b>Рассрочка · демо</b>
+              <Schedule total={order.amount} months={order.months} />
+            </>
+          )}
+          {order.discount > 0 && <p>Скидка · {money(order.discount)}</p>}
+          {order.spent > 0 && (
+            <p>
+              Оплата баллами · {order.spent} Б{" "}
+              {order.state === "paid" ? "списано" : "не списано"}
+            </p>
+          )}
+          {order.state === "paid" && order.cashback > 0 && (
+            <p className="dealLine">Начислено +{order.cashback} Б</p>
+          )}
           <p>
             {order.recipient} · Самовывоз, {order.city}
           </p>
@@ -195,23 +311,51 @@ export function Checkout({ page, id }: { page: string; id: string }) {
             <ShieldCheck />
             Учебный платёж. Деньги не списываются.
           </p>
+          {order.bank && (
+            <p className="paidBank">
+              <BankLogo bank={order.bank} />
+              Способ оплаты · {order.bank} (демо)
+            </p>
+          )}
+          {pending && (
+            <section className="bankChoice">
+              <h3>Способ оплаты · демо</h3>
+              <div>
+                {banks.map((b) => (
+                  <button
+                    disabled={busy}
+                    key={b}
+                    aria-pressed={b === bank}
+                    onClick={() => setBank(b)}
+                  >
+                    <BankLogo bank={b} />
+                    <span>{b}</span>
+                  </button>
+                ))}
+              </div>
+              <p>Бонусы Pascal за покупку · +{order.cashback} Б</p>
+              <small>Симуляция без подключения к банку</small>
+            </section>
+          )}
           {pending ? (
             <div className="grid gap-2">
               <button
                 className="on"
                 disabled={busy}
                 onClick={() =>
-                  save(() => api.confirmOrder(order.id, "approve"))
+                  save(() => api.confirmOrder(order.id, "approve", bank))
                 }
               >
                 {busy
                   ? "Обработка…"
-                  : "Оплатить " + money(order.amount) + " · демо"}
+                  : order.months
+                    ? "Подтвердить график · демо"
+                    : "Оплатить " + money(order.amount) + " · демо"}
               </button>
               <button
                 disabled={busy}
                 onClick={() =>
-                  save(() => api.confirmOrder(order.id, "decline"))
+                  save(() => api.confirmOrder(order.id, "decline", bank))
                 }
               >
                 Проверить отказ
@@ -228,4 +372,16 @@ export function Checkout({ page, id }: { page: string; id: string }) {
       )}
     </div>
   );
+}
+
+function BankLogo({ bank }: { bank: string }) {
+  const src: Record<Bank, string> = {
+    Kaspi: "/stores/kaspi.png",
+    Halyk: "/banks/halyk.svg",
+    "Freedom Bank": "/banks/freedom.svg",
+    "Forte Bank": "/banks/forte.svg",
+  };
+  return banks.some((b) => b === bank) ? (
+    <img className="bankLogo" src={src[bank as Bank]} alt="" />
+  ) : null;
 }

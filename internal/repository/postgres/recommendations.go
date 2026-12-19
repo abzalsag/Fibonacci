@@ -52,7 +52,7 @@ func (r *RecommendationsRepository) List(
 			COUNT(o.id)::int,
 			COALESCE(pc.score, 0)::int
 		FROM products p
-		LEFT JOIN offers o ON o.product_id = p.id
+		LEFT JOIN catalog_offers o ON o.product_id = p.id
 		LEFT JOIN preferred_categories pc
 			ON pc.category_id = p.category_id
 		WHERE NOT EXISTS (

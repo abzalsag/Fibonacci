@@ -122,9 +122,8 @@ func (r *FeaturesRepository) PriceHistory(ctx context.Context, offerID string) (
 	rows, err := r.db.Query(ctx, `
 		SELECT price, recorded_at::text
 		FROM price_history
-		WHERE offer_id = $1
-		ORDER BY recorded_at DESC
-		LIMIT 100
+		WHERE offer_id = $1 AND recorded_at >= now() - interval '180 days'
+        ORDER BY recorded_at DESC
 	`, offerID)
 	if err != nil {
 		return nil, err

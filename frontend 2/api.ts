@@ -6,6 +6,7 @@ export type Product = {
   brand: string | null;
   category_id: string | null;
   image_url: string | null;
+  model?: string | null;
   description?: string | null;
 };
 export type Offer = {
@@ -60,6 +61,12 @@ async function request<T>(
     window.dispatchEvent(new Event("expired"));
     throw Error("Войдите в аккаунт заново");
   }
+  if (r.status === 422)
+    throw Error(
+      url.includes("club")
+        ? "Сертификат не найден или уже использован"
+        : "Баланс изменился. Создайте заказ заново.",
+    );
   if (!r.ok)
     throw Error(
       r.status === 401
@@ -86,26 +93,55 @@ export type Suggestion = Pick<Product, "id" | "title" | "image_url"> & {
   offer_count: number;
   price: number;
 };
+export const banks = ["Kaspi", "Halyk", "Freedom Bank", "Forte Bank"] as const;
+export type Bank = (typeof banks)[number];
 export type DemoOrder = Model["DemoOrder"];
+export type Deal = Model["PascalDeal"];
+export type Club = Model["PascalClub"];
+export type Action = Model["ClubAction"];
+export type Prefs = {
+  email_notifications: boolean;
+  price_alert_notifications: boolean;
+  product_recommendations: boolean;
+};
 export const api = {
+  leo: (query: string, context: string, language: "kk" | "ru") =>
+    request<Model["LeoResults"]>("/leo/search", "POST", {
+      query,
+      context,
+      language,
+    }),
+  deals: () => request<Deal[]>("/pascal/deals"),
+  club: (body?: Action) =>
+    request<Club>("/pascal/club", body ? "POST" : "GET", body, true),
+  viewed: (id: string) =>
+    request("/activity/views/" + id, "POST", undefined, true),
+  recent: () =>
+    list<Model["Viewed"]>("/activity/recently-viewed?limit=50", true),
+  prefs: (body?: Prefs) =>
+    request<Prefs>("/users/me/preferences", body ? "PUT" : "GET", body, true),
+
   orders: () => list<DemoOrder>("/demo-orders", true),
   createOrder: (
     offer_id: string,
     request_id: string,
     recipient: string,
     city: string,
+    promo: string,
+    spend: boolean,
+    months: number,
   ) =>
     request<DemoOrder>(
       "/demo-orders",
       "POST",
-      { offer_id, request_id, recipient, city },
+      { offer_id, request_id, recipient, city, promo, spend, months },
       true,
     ),
-  confirmOrder: (id: string, scenario: "approve" | "decline") =>
+  confirmOrder: (id: string, scenario: "approve" | "decline", bank: Bank) =>
     request<DemoOrder>(
       "/demo-orders/" + id + "/confirm",
       "POST",
-      { scenario },
+      { scenario, bank },
       true,
     ),
 
@@ -120,6 +156,8 @@ export const api = {
       full_name: string;
       answers: { id: string; answer: string; full_name: string }[] | null;
     }>("/products/" + id + "/questions"),
+  answer: (id: string, answer: string) =>
+    request("/questions/" + id + "/answers", "POST", { answer }, true),
   review: (product_id: string, rating: number, comment: string) =>
     request("/reviews", "POST", { product_id, rating, comment }, true),
   question: (product_id: string, question: string) =>

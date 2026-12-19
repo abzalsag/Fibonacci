@@ -1,3 +1,9 @@
+import { Leo } from "./Leo";
+import { cities } from "./cities";
+import { MapPin } from "lucide-react";
+import { Profile } from "./Profile";
+import { Plan } from "./NewPlan";
+import { ProductInfo, Specials } from "./info";
 import { Checkout } from "./Checkout";
 import { catalogPhotos } from "./catalogPhotos";
 import "./tail.css";
@@ -33,7 +39,7 @@ import {
   Store,
   Trash2,
 } from "lucide-react";
-import { api, type Shop, type Product, type Offer, type Point } from "./api";
+import { api, type Shop, type Product, type Offer } from "./api";
 import "./style.css";
 const money = (v: number) =>
   v.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " ₸";
@@ -85,7 +91,12 @@ function Logo({ shop }: { shop?: Shop }) {
     shop && /^[a-z0-9-]+$/.test(shop.slug)
       ? "/stores/" + shop.slug + ".png"
       : "";
-  const sources = [shop?.logo_url, local].filter(Boolean) as string[];
+  const sources = [
+    shop && ["teez", "wildberries", "technodom"].includes(shop.slug)
+      ? "/stores/" + shop.slug + ".svg"
+      : shop?.logo_url,
+    local,
+  ].filter(Boolean) as string[];
   return sources[fallback] ? (
     <img
       className="size-9 shrink-0 rounded-xl bg-white object-contain p-0.5"
@@ -138,55 +149,348 @@ function Photo({ p }: { p: Pick<Product, "title" | "image_url"> }) {
     </div>
   );
 }
-function History({ offer, shop }: { offer: Offer; shop?: Shop }) {
-  const h = useData(() => api.history(offer.id), offer.id);
+function City() {
+  const [city, set] = useState(localStorage.fibCity || "");
+  useEffect(() => {
+    const sync = () => set(localStorage.fibCity || "");
+    window.addEventListener("fibcity", sync);
+    return () => window.removeEventListener("fibcity", sync);
+  }, []);
   return (
-    <section>
-      <h3 className="flex items-center gap-2">
-        <Logo shop={shop} />
-        История цены · {offer.store_name}
-      </h3>
-      {h.view((a) => {
-        const rows = [...a].sort(
-          (a, b) => Date.parse(a.recorded_at) - Date.parse(b.recorded_at),
-        );
-        if (!rows.length) return "Нет данных за период";
-        const vals = rows.map((v) => v.price),
-          low = Math.min(...vals),
-          high = Math.max(...vals);
-        const date = (r: Point) =>
-          r.recorded_at.slice(0, 10).split("-").reverse().join(".");
-        return (
-          <>
-            {rows.length > 1 ? (
-              <svg viewBox="0 0 320 120" style={{ width: "100%", height: 140 }}>
-                <polyline
-                  fill="none"
-                  stroke="#373acb"
-                  strokeWidth="3"
-                  points={rows
-                    .map((v, i) =>
-                      [
-                        6 + (i * 308) / (rows.length - 1),
-                        108 - (96 * (v.price - low)) / (high - low || 1),
-                      ].join(","),
-                    )
-                    .join(" ")}
-                />
-              </svg>
-            ) : (
-              <p>Пока доступен один замер</p>
-            )}
-            <div className="line">
-              <span>{date(rows[0])}</span>
-              <b>
-                {money(low)} {high !== low ? " – " + money(high) : ""}
-              </b>
-            </div>
-          </>
-        );
-      })}
+    <label className="cityPick">
+      <MapPin size={17} />{" "}
+      <select
+        aria-label="Укажите город"
+        value={city}
+        onChange={(e) => {
+          localStorage.fibCity = e.target.value;
+          set(e.target.value);
+        }}
+      >
+        <option value="">Укажите город</option>
+        {cities.map((c) => (
+          <option key={c}>{c}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+function Banners({ children }: { children: ReactNode }) {
+  const [i, slide] = useState(0),
+    [paused, pause] = useState(
+      () => matchMedia("(prefers-reduced-motion: reduce)").matches,
+    ),
+    [typing, hold] = useState(false);
+  useEffect(() => {
+    if (paused || typing) return;
+    const timer = setTimeout(() => slide((i + 1) % 3), 6500);
+    return () => clearTimeout(timer);
+  }, [i, paused, typing]);
+  const [title, accent, copy, img] = [
+    [
+      "Новогоднее",
+      "настроение",
+      "Найдите подарки для тех, кто вам дорог",
+      "santa",
+    ],
+    [
+      "Новогодние",
+      "скидки",
+      "Сравнивайте цены на подарки в демокаталоге",
+      "gifts",
+    ],
+    [
+      "Бонусы",
+      "Pascal Club",
+      "Получайте 2% баллами за демопокупки",
+      "supercard",
+    ],
+  ][i];
+  return (
+    <div className={"hero winter show" + i} aria-label="Предложения Fibonacci">
+      <div key={i} className="season">
+        <small>✦　FIBONACCI　 /　 {i === 2 ? "PASCAL" : "НОВЫЙ ГОД"}</small>
+        <h1>
+          {title}
+          <br />
+          <em>{accent}</em>
+        </h1>
+        <p>{copy}</p>
+        <img
+          className="winter-art"
+          src={"/" + img + ".webp"}
+          alt={
+            i === 0
+              ? "Санта опускает подарок в дымоход, рядом олени и сани"
+              : ""
+          }
+        />
+      </div>
+      <div onFocus={() => hold(true)} onBlur={() => hold(false)}>
+        {children}
+      </div>
+      <div className="slides">
+        {[0, 1, 2].map((n) => (
+          <button
+            key={n}
+            aria-label={"Баннер " + (n + 1)}
+            aria-pressed={i === n}
+            onClick={() => slide(n)}
+          />
+        ))}
+        <button
+          aria-label={paused ? "Запустить" : "Пауза"}
+          onClick={() => pause(!paused)}
+        >
+          {paused ? "▶" : "Ⅱ"}
+        </button>
+      </div>
+    </div>
+  );
+}
+function History({
+  offers,
+  offer,
+  choose,
+}: {
+  offers: Offer[];
+  offer?: Offer;
+  choose: (id: string) => void;
+}) {
+  const [days, period] = useState(30),
+    [demo, simulate] = useState(false);
+  const h = useData(
+    () => (offer ? api.history(offer.id) : Promise.resolve([])),
+    offer?.id || "none",
+  );
+  return (
+    <section className="trend">
+      <h2>История цен</h2>
+      <div className="periods">
+        {[30, 90, 180].map((d) => (
+          <button key={d} aria-pressed={d === days} onClick={() => period(d)}>
+            {d} дней
+          </button>
+        ))}
+      </div>
+      {!offer ? (
+        <p>Пока нет предложений</p>
+      ) : (
+        <>
+          <label>
+            По магазинам
+            <select value={offer.id} onChange={(e) => choose(e.target.value)}>
+              {offers.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.store_name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={demo}
+              onChange={(e) => simulate(e.target.checked)}
+            />
+            Демо · пример изменения цены
+          </label>
+          {h.view((data) => {
+            const end = Date.now(),
+              day = 86400000,
+              start = end - days * day,
+              seed = offer.id.charCodeAt(0);
+            const rows = demo
+              ? Array.from({ length: days + 1 }, (_, i) => {
+                  const n = days - i;
+                  return {
+                    time: end - n * day,
+                    price: n
+                      ? Math.round(
+                          offer.price *
+                            (1 +
+                              0.04 * Math.sin(n / 6 + seed) +
+                              0.025 * Math.cos(n / 3) +
+                              0.0004 * n),
+                        )
+                      : offer.price,
+                  };
+                })
+              : data
+                  .map((v) => ({
+                    price: Number(v.price),
+                    time: Date.parse(
+                      v.recorded_at
+                        .replace(" ", "T")
+                        .replace(/([+-]\d\d)$/, "$1:00"),
+                    ),
+                  }))
+                  .filter((v) => v.time >= start && v.time <= end)
+                  .sort((a, b) => a.time - b.time);
+            const date = (t: number) =>
+              new Date(t).toLocaleDateString("ru-RU", {
+                day: "2-digit",
+                month: "2-digit",
+              });
+            if (!rows.length) return <p>За выбранный период нет замеров</p>;
+            const vals = rows.map((r) => r.price),
+              min = Math.min(...vals),
+              max = Math.max(...vals),
+              delta = vals[vals.length - 1] - vals[0];
+            const points = rows.map((r) => [
+              8 + (344 * (r.time - start)) / (end - start),
+              max === min ? 65 : 115 - (100 * (r.price - min)) / (max - min),
+            ]);
+            return (
+              <>
+                <div className="line">
+                  <strong>{money(vals[vals.length - 1])}</strong>
+                  <span>
+                    {rows.length === 1
+                      ? "Один замер"
+                      : (delta > 0 ? "+" : "") + money(delta)}
+                  </span>
+                </div>
+                <svg
+                  viewBox="0 0 360 132"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label={"Цена · " + offer.store_name}
+                >
+                  {[15, 65, 115].map((y) => (
+                    <path
+                      key={y}
+                      d={"M8 " + y + "h344"}
+                      stroke="#d5deee"
+                      strokeDasharray="4 4"
+                    />
+                  ))}
+                  <defs>
+                    <linearGradient id="priceWash" x1="0" y1="0" x2="0" y2="1">
+                      <stop stopColor="#4448dd" stopOpacity=".18" />
+                      <stop offset="1" stopColor="#4448dd" stopOpacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <polygon
+                    fill="url(#priceWash)"
+                    points={[
+                      [points[0][0], 128],
+                      ...points,
+                      [points[points.length - 1][0], 128],
+                    ]
+                      .map((p) => p.join(","))
+                      .join(" ")}
+                  />
+                  <polyline
+                    points={points.map((p) => p.join(",")).join(" ")}
+                    fill="none"
+                    stroke="#4144d9"
+                    strokeWidth="2.25"
+                    vectorEffect="non-scaling-stroke"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  {points.map(([x, y], i) => (
+                    <circle
+                      key={i}
+                      cx={x}
+                      cy={y}
+                      r={rows.length <= 8 || i === rows.length - 1 ? 3 : 1}
+                      stroke={
+                        rows.length <= 8 || i === rows.length - 1
+                          ? "white"
+                          : "none"
+                      }
+                      strokeWidth="1"
+                      fill="#4144d9"
+                    >
+                      <title>
+                        {date(rows[i].time) + " · " + money(vals[i])}
+                      </title>
+                    </circle>
+                  ))}
+                </svg>
+                <div className="line">
+                  <small>{date(start)}</small>
+                  <small>{date(end)}</small>
+                </div>
+                <p>
+                  Мин. {money(min)} · Макс. {money(max)}
+                </p>
+                <small>
+                  {demo
+                    ? "Иллюстрация · не цены магазина"
+                    : "Данные каталога · замеров: " +
+                      rows.length +
+                      " · с " +
+                      date(rows[0].time)}
+                </small>
+              </>
+            );
+          })}
+        </>
+      )}
     </section>
+  );
+}
+function Similar({ product }: { product: Product }) {
+  const list = useData(async () => {
+    const all = await api.search("", "", 0);
+    const words = (s: string) =>
+      s
+        .toLowerCase()
+        .split(/[^а-яёa-z0-9]+/)
+        .filter((w) => w.length > 2);
+    const score = (p: Product) =>
+      Number(!!p.category_id && p.category_id === product.category_id) * 10 +
+      Number(!!p.brand && p.brand === product.brand) * 2 +
+      words(p.title).filter((w) => words(product.title).includes(w)).length;
+    return all
+      .filter((p) => p.id !== product.id && p.offer_count && score(p) > 0)
+      .sort((a, b) => score(b) - score(a))
+      .slice(0, 4);
+  }, product.id);
+  return (
+    <>
+      <h2>Похожие товары</h2>
+      {list.view((items) =>
+        items.length ? (
+          <div className="related">
+            {items.map((p) => (
+              <a href={"#product/" + p.id} key={p.id}>
+                <Photo p={p} />
+                <strong>{p.title}</strong>
+                <b>от {money(p.lowest_price)}</b>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <a href="#catalog">Пока нет похожих товаров · Открыть каталог</a>
+        ),
+      )}
+    </>
+  );
+}
+function DemoTerms({ slug, title }: { slug?: string; title: string }) {
+  if (
+    !slug ||
+    ![
+      "kaspi",
+      "freedom-market",
+      "halyk-market",
+      "technodom",
+      "mechta",
+    ].includes(slug) ||
+    !/(iphone|galaxy|macbook|airpods|watch|ipad|redmi|asus|lenovo|xiaomi|samsung|sony)/i.test(
+      title,
+    )
+  )
+    return null;
+  return (
+    <small className="demoTerms">
+      Рассрочка · демо ·{" "}
+      {slug === "kaspi" ? "3 / 6" : slug === "mechta" ? "6" : "6 / 12"} мес.
+    </small>
   );
 }
 const Empty = ({ text }: { text: string }) => (
@@ -196,12 +500,6 @@ const Empty = ({ text }: { text: string }) => (
   </section>
 );
 function App() {
-  const [mobile, setMobile] = useState(innerWidth <= 900);
-  useEffect(() => {
-    const resize = () => setMobile(innerWidth <= 900);
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, []);
   const [hash, route] = useState(location.hash.slice(1)),
     [auth, session] = useState(!!sessionStorage.jwt),
     [version, bump] = useState(0),
@@ -215,6 +513,12 @@ function App() {
     q = decodeURIComponent(id),
     home = !page,
     browse = home || page === "catalog" || page === "store";
+  const deals = useData(api.deals, "pascalDeals");
+  const deal = deals.data?.find((v) => v.product_id === id);
+  useEffect(() => {
+    if (auth && page === "product" && id)
+      api.viewed(id).catch(() => say("Не удалось сохранить просмотр"));
+  }, [auth, page, id]);
   const shops = useData(api.shops, "stores");
   const shopById = (key: string) => shops.data?.find((v) => v.id === key);
   const stats = useData(
@@ -222,9 +526,14 @@ function App() {
       page === "stores" || page === "store" ? api.stats() : Promise.resolve([]),
     page,
   );
+  const preferences = useData(
+    () => (auth && home ? api.prefs() : Promise.resolve(null)),
+    String(home) + auth,
+  );
+  const personalized = auth && !!preferences.data?.product_recommendations;
   const suggestions = useData(
-    () => (home ? api.suggestions(auth) : Promise.resolve([])),
-    String(home) + auth + version,
+    () => (home ? api.suggestions(personalized) : Promise.resolve([])),
+    String(home) + personalized + version,
   );
   const drops = useData(api.drops, "drops");
   const subs = useData(
@@ -233,11 +542,17 @@ function App() {
   );
   const subscribed = subs.data?.some((s) => s.store_id === id) ?? false;
   const feedback = useData(
-    () => (page === "reviews" ? api.reviews(id) : Promise.resolve([])),
+    () =>
+      page === "reviews" || page === "product"
+        ? api.reviews(id)
+        : Promise.resolve([]),
     hash + version,
   );
   const qa = useData(
-    () => (page === "questions" ? api.questions(id) : Promise.resolve([])),
+    () =>
+      page === "questions" || page === "product"
+        ? api.questions(id)
+        : Promise.resolve([]),
     hash + version,
   );
 
@@ -415,17 +730,29 @@ function App() {
   return (
     <>
       <header>
-        <a href="#" className="logo">
+        <a
+          href="#"
+          className="logo"
+          aria-label="Fibonacci Демо — на главную"
+          onClick={() => {
+            route("");
+            choose("");
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }}
+        >
           <img width="36" height="36" src="/fibonacci.svg" alt="" />
-          Fibonacci
+          Fibonacci <small>Демо</small>
         </a>
-        <small>Демо</small>
         <a
           className="ml-auto flex bg-white text-sm text-indigo-700"
           href="#stores"
         >
           <Store />
           Магазины
+        </a>
+        <Leo Photo={Photo} key={"leo" + hash} />
+        <a className="compactCatalog" aria-label="Каталог" href="#catalog">
+          <LayoutGrid />
         </a>
         <nav>
           {[
@@ -450,7 +777,8 @@ function App() {
           ))}
         </nav>
       </header>
-      <main>
+      <main key={hash}>
+        <City />
         {!home && (
           <button
             className="back"
@@ -470,7 +798,7 @@ function App() {
             </>
           ))
         ) : auth && ["checkout", "receipt", "orders"].includes(page) ? (
-          <Checkout key={hash} page={page} id={id} />
+          <Checkout initial={Number(cat) || 0} key={hash} page={page} id={id} />
         ) : page === "reviews" || page === "questions" ? (
           <>
             <h1>{page === "reviews" ? "Отзывы" : "Вопросы и ответы"}</h1>
@@ -540,6 +868,39 @@ function App() {
                       <section key={r.id}>
                         <strong>{r.question}</strong>
                         <p>{r.full_name}</p>
+                        <details>
+                          <summary
+                            style={{ cursor: "pointer", color: "var(--blue)" }}
+                          >
+                            Ответить
+                          </summary>
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const form = e.currentTarget;
+                              const text = String(
+                                new FormData(form).get("answer"),
+                              ).trim();
+                              if (!text) return;
+                              protect(() =>
+                                run(async () => {
+                                  await api.answer(r.id, text);
+                                  form.reset();
+                                  say("Ответ добавлен");
+                                }),
+                              );
+                            }}
+                          >
+                            <input
+                              name="answer"
+                              required
+                              placeholder="Ваш ответ"
+                            />
+                            <button disabled={busy} className="on">
+                              Добавить ответ
+                            </button>
+                          </form>
+                        </details>
                         {r.answers?.map((a) => (
                           <p key={a.id}>
                             {a.full_name} · {a.answer}
@@ -602,17 +963,8 @@ function App() {
           </>
         ) : browse ? (
           <>
-            {home ? (
-              <div className="hero winter">
-                <small>✦　FIBONACCI　 /　 НОВЫЙ ГОД</small>
-                <h1>Новогодние<br /><em>скидки</em></h1>
-                <p>Сравнивайте цены на подарки в демокаталоге</p>
-                <img className="winter-art" src="/gifts.webp" alt="" fetchPriority="high" />
-                {search}
-              </div>
-            ) : (
-              <section>{search}</section>
-            )}
+            {home ? <Banners>{search}</Banners> : <section>{search}</section>}
+            {home && <Specials deals={deals.data || []} />}
             {home && pascal && (
               <a
                 href={"#store/" + pascal.id}
@@ -699,7 +1051,7 @@ function App() {
             {home && (
               <>
                 <div className="line">
-                  <h2>{auth ? "Для вас" : "Популярное"}</h2>
+                  <h2>{personalized ? "Для вас" : "Популярное"}</h2>
                   <a
                     className="!bg-white text-sm text-indigo-700"
                     href="#catalog"
@@ -710,7 +1062,7 @@ function App() {
                 {suggestions.view((items) =>
                   items.length ? (
                     <div className="suggestions">
-                      {(auth ? items : items.slice(0, 10)).map((v) => (
+                      {(personalized ? items : items.slice(0, 10)).map((v) => (
                         <article key={v.id}>
                           <a href={"#product/" + v.id}>
                             <Photo p={v} />
@@ -795,9 +1147,7 @@ function App() {
                             }
                           >
                             <Photo p={x} />
-                            {shop?.slug !== "pascal" && (
-                              <Discount id={x.id} />
-                            )}
+                            {shop?.slug !== "pascal" && <Discount id={x.id} />}
                             <small>
                               {shop?.slug === "pascal"
                                 ? "Pascal · самовывоз"
@@ -806,6 +1156,22 @@ function App() {
                                   " предл."}
                             </small>
                             <strong>{x.title}</strong>
+                            {(!shop || shop.slug === "pascal") &&
+                              deals.data?.some(
+                                (d) => d.product_id === x.id && d.code,
+                              ) && (
+                                <span className="promoLabel">
+                                  По промокоду · Pascal
+                                </span>
+                              )}
+                            {(!shop || shop.slug === "pascal") &&
+                              deals.data?.find(
+                                (d) => d.product_id === x.id && d.terms?.length,
+                              ) && (
+                                <span className="planLabel">
+                                  Рассрочка · Pascal
+                                </span>
+                              )}
                             <b>
                               {shop?.slug === "pascal"
                                 ? "К покупке →"
@@ -814,6 +1180,14 @@ function App() {
                                   : "Нет предложений"}
                             </b>
                           </a>
+                          {shop?.slug === "pascal" && (
+                            <a
+                              className="moreProduct"
+                              href={"#product/" + x.id}
+                            >
+                              О товаре
+                            </a>
+                          )}
                           <div className="tools">
                             {fav(x.id)}
                             {toggle(x.id)}
@@ -849,10 +1223,20 @@ function App() {
                   <div>
                     <small>{x.brand}</small>
                     <h1>{x.title}</h1>
-                    <p>{x.description}</p>
+                    {deal && (
+                      <a className="dealLine" href={"#checkout/" + id}>
+                        {deal.code
+                          ? "−" +
+                            deal.percent +
+                            "% по коду " +
+                            deal.code +
+                            " · "
+                          : ""}
+                        Pascal · Кэшбэк 2% <ArrowRight />
+                      </a>
+                    )}
+                    {deal && <Plan key={id} deal={deal} total={deal.price} />}
                     <div className="rail">
-                      <a href={"#reviews/" + id}>Отзывы</a>
-                      <a href={"#questions/" + id}>Вопросы</a>
                       {x.category_id && (
                         <a href={"#catalog//" + x.category_id}>Похожие</a>
                       )}
@@ -869,7 +1253,7 @@ function App() {
                           protect(() => {
                             (
                               document.querySelector(
-                                "dialog",
+                                "dialog#priceAlert",
                               ) as HTMLDialogElement
                             ).showModal();
                           })
@@ -881,7 +1265,24 @@ function App() {
                     </div>
                   </div>
                 </div>
-                <dialog>
+                <ProductInfo
+                  key={"info-" + id}
+                  x={x}
+                  category={
+                    categories.data?.find((c) => c.id === x.category_id)?.name
+                  }
+                  offers={offers}
+                  count={offers.length}
+                  reviews={feedback.data?.length || 0}
+                  questions={qa.data?.length || 0}
+                />
+                <History
+                  key={"history-" + id}
+                  offers={offers}
+                  offer={o}
+                  choose={choose}
+                />
+                <dialog id="priceAlert">
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
@@ -909,13 +1310,17 @@ function App() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => document.querySelector("dialog")?.close()}
+                      onClick={() =>
+                        document
+                          .querySelector<HTMLDialogElement>("dialog#priceAlert")
+                          ?.close()
+                      }
                     >
                       Отмена
                     </button>
                   </form>
                 </dialog>
-                <div className="split">
+                <div>
                   <div>
                     <h2>Цены магазинов</h2>
                     <p>
@@ -935,6 +1340,10 @@ function App() {
                             <Logo shop={shopById(v.store_id)} />
                             <span className="text-left">
                               {v.store_name}
+                              <DemoTerms
+                                slug={shopById(v.store_id)?.slug}
+                                title={x.title}
+                              />
                               <small className="block text-xs font-normal">
                                 {v.availability === "in_stock"
                                   ? "В наличии"
@@ -973,24 +1382,16 @@ function App() {
                             </a>
                           )}
                         </div>
-                        {mobile && o.id === v.id && (
-                          <div className="inline-history">
-                            <History offer={v} shop={shopById(v.store_id)} />
-                          </div>
-                        )}
                       </div>
                     ))}
                     <p>
-                      Нажмите на магазин для просмотра истории. Стрелка
-                      открывает профиль продавца или доступное предложение.
+                      Выберите магазин, чтобы обновить график выше. Условия
+                      рассрочки вымышлены для демо. Стрелка открывает профиль
+                      продавца или доступное предложение.
                     </p>
                   </div>
-                  {!mobile && o && (
-                    <div className="wide-history">
-                      <History offer={o} shop={shopById(o.store_id)} />
-                    </div>
-                  )}
                 </div>
+                <Similar product={x} />
               </>
             );
           })
@@ -1049,7 +1450,7 @@ function App() {
                       ? previous === "home"
                         ? ""
                         : previous
-                      : page,
+                      : hash,
                   );
                 });
               }}
@@ -1128,25 +1529,16 @@ function App() {
           </>
         ) : (
           user.view((a) => (
-            <section className="account">
-              <h1>{a?.user.full_name}</h1>
-              <p>{a?.user.email}</p>
-              <a className="on mb-4" href="#orders">
-                Мои демопокупки
-              </a>
-              <button
-                onClick={() => {
-                  sessionStorage.removeItem("jwt");
-                  session(false);
-                  go("");
-                }}
-              >
-                Выйти
-              </button>
-            </section>
+            <Profile
+              key={id}
+              tab={id}
+              name={a?.user.full_name || ""}
+              email={a?.user.email || ""}
+            />
           ))
         )}
       </main>
+
       {notice && <aside role="status">{notice}</aside>}
     </>
   );

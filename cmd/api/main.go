@@ -116,6 +116,7 @@ func main() {
 	storeAnalyticsHandler := storeanalyticshandler.NewHandler(storeAnalyticsService)
 
 	mux := http.NewServeMux()
+	registerLeo(mux, searchRepository)
 
 	// API documentation
 	swaggerdocs.RegisterRoutes(mux)
